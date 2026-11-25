@@ -9,6 +9,7 @@ from pathlib import Path
 
 from devguide_reports import (
     CLOSED_STATUSES,
+    FORGEJO_ISSUE,
     LEGACY_ARCHIVE,
     OPEN_STATUSES,
     ROOT,
@@ -26,6 +27,9 @@ INDEXES = {
 
 
 def _issue_link(reference: str) -> str:
+    forgejo = FORGEJO_ISSUE.fullmatch(reference)
+    if forgejo:
+        return f"[#{forgejo['number']}]({reference})"
     repository, number = reference.rsplit("#", 1)
     return f"[#{number}](https://github.com/{repository}/issues/{number})"
 

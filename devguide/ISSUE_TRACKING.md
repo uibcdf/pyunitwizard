@@ -6,6 +6,9 @@ historical references. Cite internal work as `MolI/pyunitwizard#number` or use t
 full Forgejo URL. Retain `uibcdf/pyunitwizard#number` in existing source records.
 Numbers cited in the imported source text retain their GitHub meaning.
 
+Follow the [MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md)
+for current repository, tracker, and publication destinations.
+
 ## GitHub to Forgejo
 
 The 2026-11-19 export yielded **81 internal issues** (5

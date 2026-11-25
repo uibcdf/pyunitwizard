@@ -6,10 +6,12 @@ implementation issues, records, paths and validation.
 
 ## Ownership and identity
 
-PyUnitWizard-specific bugs and proposals use `uibcdf/pyunitwizard#<number>`. Shared
-policies, compatibility contracts and coordinated changes use `uibcdf/molsyssuite`.
-Cross-repository references use `owner/repository#<number>`, never paths into sibling
-developer guides.
+File new internal PyUnitWizard work in Forgejo and store its full issue URL.
+Use the owning MolSysSuite tracker for shared policies, compatibility contracts
+and coordinated changes. For cross-repository dependencies, use the full Forgejo
+issue URL or retain the original `owner/repository#<number>` for historical GitHub
+issues. The [MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md)
+identifies the active destinations.
 
 Every queued document has an owning issue. Not every incoming issue needs a document:
 create one after triage when the theme requires durable analysis. One independently
@@ -36,7 +38,7 @@ Every queued or managed archived report begins with YAML front matter containing
 ```yaml
 ---
 summary: One-line description.
-issue: uibcdf/pyunitwizard#1
+issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/88
 status: open
 opened: 2026-09-07
 closed:
@@ -80,7 +82,7 @@ have no document, but a queued document may never have no issue.
 
 Set the closed status and date, name the guard or normative rule, move the record to its
 mapped archive, regenerate indexes, and close the issue with the outcome, user-visible
-consequence, guard and final record path. GitHub state and report state must agree.
+consequence, guard and final record path. The owning issue and report states must agree.
 
 Archive, never delete. Correct an open report in place. Append a dated correction to an
 archived report instead of rewriting its historical claim.

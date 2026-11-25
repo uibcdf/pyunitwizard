@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from importlib import import_module
 from pathlib import Path
 
 from devtools import devguide_reports
@@ -67,6 +68,42 @@ def test_report_validator_rejects_wrong_ownership_and_invalid_closed_state():
     assert any("closed status requires" in error for error in errors)
     assert any("bugs require a valid severity" in error for error in errors)
     assert any("resolved requires guard or normative" in error for error in errors)
+
+
+def test_forgejo_issue_references_keep_their_repository_and_destination(monkeypatch):
+    issue = "https://git.uibcdf.org/MolI/pyunitwizard/issues/88"
+    dependency = "https://git.uibcdf.org/MolI/MolSysSuite/issues/108"
+    fields = {
+        "summary": "Internal proposal",
+        "issue": issue,
+        "status": "blocked",
+        "opened": "2026-11-24",
+        "verification": "inspected",
+        "area": ["governance"],
+        "blocked_by": [dependency, "uibcdf/molsyssuite#11"],
+        "supersedes": [],
+    }
+    report = devguide_reports.Report(
+        ROOT / "devguide/pending_proposals/example.md",
+        fields,
+        "proposal",
+        False,
+        {"blocked"},
+    )
+
+    assert devguide_reports.validate_report(report) == []
+    for invalid in (
+        "https://git.uibcdf.org/MolI/molsyssuite/issues/88",
+        "https://git.uibcdf.org/MolI/pyunitwizard/pulls/88",
+        issue + "?other=1",
+    ):
+        fields["issue"] = invalid
+        assert any("issue must" in error for error in devguide_reports.validate_report(report))
+
+    monkeypatch.syspath_prepend(str(ROOT / "devtools"))
+    index = import_module("devguide_index")
+    assert index._issue_link(issue) == f"[#88]({issue})"
+    assert index._issue_link("uibcdf/pyunitwizard#72") == ("[#72](https://github.com/uibcdf/pyunitwizard/issues/72)")
 
 
 def test_protocol_routes_shared_work_and_defines_archive_semantics():

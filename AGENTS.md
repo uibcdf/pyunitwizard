@@ -8,6 +8,9 @@ Within their stated scope, its common rules take precedence over this file
 and any nested `AGENTS.md`. Local instructions may refine them; deviations
 require the documented policy exception process.
 
+Follow the [MolI Git operations guide](https://git.uibcdf.org/MolI/MolI-git/src/branch/main/MOLI_GIT_GUIDE.md)
+for repository access, issue and pull request routing, and publication destinations.
+
 The synchronized guide is owned by `uibcdf/molsyssuite`. It includes the
 [reusable-tool ownership rules](MOLSYSSUITE_GUIDE.md#modular-reusable-tools)
 and [working-instruction rules](MOLSYSSUITE_GUIDE.md#durable-working-instructions).
@@ -30,8 +33,8 @@ read-only suite-governance guide owned by `uibcdf/molsyssuite`; shared policies 
 cross-component improvements are reported there as the guide directs.
 
 Before filing or closing durable local work, read `devguide/reporting_protocol.md`.
-Open the owning issue first, regenerate report indexes, synchronize the GitHub state and
-archive resolved records instead of deleting them.
+Open the owning issue first. Regenerate report indexes, keep the owning issue's state
+aligned with the report, and archive resolved records.
 
 ---
 
