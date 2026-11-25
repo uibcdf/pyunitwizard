@@ -50,6 +50,7 @@ def test_round_trip_is_exact(values, unit, encoding):
     record = QuantityRecord.from_dict(
         _through_json(QuantityRecord.from_quantity(q, field="f").to_dict(encoding=encoding))
     )
+    QuantityRecord.validate_metadata(record.to_metadata())
     back = record.to_quantity(field="f", form="pint")
 
     a, b = np.asarray(puw.get_value(q)), np.asarray(puw.get_value(back))
@@ -145,6 +146,50 @@ SLIPS = {
 def test_every_change_outside_the_codec_is_refused(name):
     with pytest.raises(RecordError):
         QuantityRecord.from_dict(_slip(SLIPS[name]))
+
+
+@pytest.mark.parametrize("read", [QuantityRecord.from_dict, QuantityRecord.validate_metadata])
+@pytest.mark.parametrize(
+    "key, malformed",
+    [
+        ("blocks", None),
+        ("blocks", 3),
+        ("blocks", ["3"]),
+        ("blocks", [True, 2]),
+        ("blocks", [-1, 4]),
+        ("block_digests", None),
+        ("block_digests", 1),
+        ("block_digests", {"first": "digest"}),
+        ("block_digests", [None]),
+        ("shape", None),
+        ("shape", 3),
+        ("shape", [-1]),
+    ],
+)
+def test_malformed_homogeneous_block_metadata_raises_record_error(read, key, malformed):
+    field = "reader.control"
+    payload = _record(field=field).to_dict()
+    section = payload if key == "block_digests" else payload["manifest"]
+    section[key] = malformed
+    before = copy.deepcopy(payload)
+
+    with pytest.raises(RecordError) as excinfo:
+        read(payload)
+
+    assert excinfo.value.extra["field"] == field
+    assert payload == before
+
+
+@pytest.mark.parametrize("error", [MemoryError, OSError, KeyboardInterrupt])
+def test_record_decode_preserves_resource_and_process_errors(monkeypatch, error):
+    payload = _record().to_dict(encoding="base64")
+
+    def fail(*args, **kwargs):
+        raise error("controlled decode failure")
+
+    monkeypatch.setattr("pyunitwizard.record.np.frombuffer", fail)
+    with pytest.raises(error, match="controlled decode failure"):
+        QuantityRecord.from_dict(payload)
 
 
 def test_a_resealed_lie_is_caught_by_the_redundant_si_description():

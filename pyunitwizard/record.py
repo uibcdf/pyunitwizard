@@ -33,6 +33,7 @@ import hashlib
 import json
 import struct
 from functools import lru_cache
+from math import prod
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -211,19 +212,22 @@ def _cross_check(description: Mapping[str, Any], field: Optional[str]) -> None:
     """The unit's name and its SI description must tell the same story."""
     try:
         reference = _descriptor(description["unit"])
-    except RecordError:
+    except (RecordError, MemoryError, OSError):
         raise
     except Exception as exc:
         raise RecordError(reason=f"unit {description['unit']!r} is not known to this reader", field=field) from exc
     if reference["unit"] != description["unit"]:
         raise RecordError(reason=f"unit {description['unit']!r} is not in canonical spelling", field=field)
-    si, ref = description["si"], reference["si"]
-    if si["exponents"] != ref["exponents"]:
-        raise RecordError(reason=f"unit {description['unit']!r} disagrees with its SI dimensions", field=field)
-    for key in ("factor", "offset"):
-        a, b = si[key], ref[key]
-        if not (a == b == 0) and abs(a - b) > REL_TOL * max(abs(a), abs(b)):
-            raise RecordError(reason=f"unit {description['unit']!r} disagrees with its SI {key}", field=field)
+    try:
+        si, ref = description["si"], reference["si"]
+        if si["exponents"] != ref["exponents"]:
+            raise RecordError(reason=f"unit {description['unit']!r} disagrees with its SI dimensions", field=field)
+        for key in ("factor", "offset"):
+            a, b = si[key], ref[key]
+            if not (a == b == 0) and abs(a - b) > REL_TOL * max(abs(a), abs(b)):
+                raise RecordError(reason=f"unit {description['unit']!r} disagrees with its SI {key}", field=field)
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise RecordError(reason="malformed SI description", field=field) from exc
 
 
 # --- values ----------------------------------------------------------------------------------------
@@ -250,6 +254,29 @@ def _to_pint(quantity: Any, unit: Optional[str] = None):
     return convert(quantity, to_form="pint", to_unit=unit)
 
 
+def _validate_homogeneous_structure(manifest: Mapping[str, Any], block_digests: Any) -> None:
+    """Validate the block inventory shared by homogeneous record readers."""
+    field = manifest.get("field")
+    for key in ("unit", "si", "dtype", "shape", "blocks"):
+        if key not in manifest:
+            raise RecordError(reason=f"the manifest has no {key!r}", field=field)
+    dtype = manifest["dtype"]
+    if not isinstance(dtype, str) or dtype not in DTYPES:
+        raise RecordError(reason=f"dtype {dtype!r} is not allowed", field=field)
+    for key in ("shape", "blocks"):
+        sizes = manifest[key]
+        if not isinstance(sizes, (list, tuple)) or any(type(size) is not int or size < 0 for size in sizes):
+            raise RecordError(reason=f"the manifest's {key} must contain nonnegative integer sizes", field=field)
+    if sum(manifest["blocks"]) != prod(manifest["shape"]):
+        raise RecordError(reason="the blocks do not cover the values", field=field)
+    if (
+        not isinstance(block_digests, (list, tuple))
+        or len(block_digests) != len(manifest["blocks"])
+        or any(not isinstance(item, str) or not item.isascii() for item in block_digests)
+    ):
+        raise RecordError(reason="the block digests do not match the block inventory", field=field)
+
+
 def _decode(payload: Any, manifest: Mapping[str, Any], field: Optional[str]) -> np.ndarray:
     dtype = np.dtype(manifest["dtype"]).newbyteorder("<")
     try:
@@ -258,7 +285,7 @@ def _decode(payload: Any, manifest: Mapping[str, Any], field: Optional[str]) -> 
         else:
             values = np.asarray(payload, dtype=dtype)
         return values.reshape(manifest["shape"]).astype(dtype.newbyteorder("="), copy=True)
-    except Exception as exc:
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
         raise RecordError(reason="values do not match the manifest's dtype and shape", field=field) from exc
 
 
@@ -407,16 +434,11 @@ class QuantityRecord:
             return restore(cls, data)
         if manifest.get("format") != FORMAT:
             raise RecordError(reason=f"format {manifest.get('format')!r} is not {FORMAT!r}", field=field)
-        for key in ("unit", "si", "dtype", "shape", "blocks"):
-            if key not in manifest:
-                raise RecordError(reason=f"the manifest has no {key!r}", field=field)
-        if manifest["dtype"] not in DTYPES:
-            raise RecordError(reason=f"dtype {manifest['dtype']!r} is not allowed", field=field)
+        stored_block_digests = data.get("block_digests")
+        _validate_homogeneous_structure(manifest, stored_block_digests)
         values = _decode(data.get("values"), manifest, field)
-        if sum(manifest["blocks"]) != values.size or len(data.get("block_digests", [])) != len(manifest["blocks"]):
-            raise RecordError(reason="the blocks do not cover the values", field=field)
         block_digests, digest = _seal(manifest, values)
-        if list(data.get("block_digests", [])) != block_digests:
+        if list(stored_block_digests) != block_digests:
             raise RecordError(reason="the values were changed outside the codec", field=field)
         if data.get("digest") != digest:
             raise RecordError(reason="the manifest was changed outside the codec", field=field)
@@ -488,25 +510,21 @@ class QuantityRecord:
         --------
         >>> QuantityRecord.validate_metadata(record.to_metadata())
         """
+        if not isinstance(metadata, Mapping) or not isinstance(metadata.get("manifest"), Mapping):
+            raise RecordError(reason="no manifest; there is no default unit")
+        manifest = metadata["manifest"]
+        field = manifest.get("field")
+        if manifest.get("format") != FORMAT:
+            raise RecordError(reason="homogeneous metadata required", field=field)
+        blocks = metadata.get("block_digests")
+        _validate_homogeneous_structure(manifest, blocks)
         try:
-            m = metadata["manifest"]
-            if m["format"] != FORMAT or m["dtype"] not in DTYPES:
-                raise ValueError("homogeneous metadata required")
-            for key in ("shape", "blocks"):
-                if not isinstance(m[key], list) or any(type(n) is not int or n < 0 for n in m[key]):
-                    raise ValueError("shape/block sizes")
-            if sum(m["blocks"]) != int(np.prod(m["shape"], dtype=object)):
-                raise ValueError("block coverage")
-            blocks = metadata["block_digests"]
-            if len(blocks) != len(m["blocks"]):
-                raise ValueError("block inventory")
-            if _digest(m, *[item.encode("ascii") for item in blocks]) != metadata["digest"]:
-                raise ValueError("metadata seal")
-            _cross_check(m, m.get("field"))
-        except RecordError:
-            raise
-        except Exception as exc:
-            raise RecordError(reason=f"invalid homogeneous metadata: {exc}") from exc
+            digest = _digest(dict(manifest), *[item.encode("ascii") for item in blocks])
+        except (TypeError, ValueError, OverflowError, struct.error) as exc:
+            raise RecordError(reason="invalid homogeneous metadata seal", field=field) from exc
+        if digest != metadata.get("digest"):
+            raise RecordError(reason="the manifest was changed outside the codec", field=field)
+        _cross_check(manifest, field)
 
     @classmethod
     def from_array(cls, values: np.ndarray, *, metadata: Mapping[str, Any]) -> "QuantityRecord":

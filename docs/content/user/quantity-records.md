@@ -121,6 +121,9 @@ The public `record.values` array is an immutable snapshot. Direct assignment and
 reactivating its NumPy write flag are refused. To change a recorded quantity,
 construct a new record from the changed quantity so its seal describes the new values.
 
+Homogeneous readers reject malformed shape and block metadata with `RecordError`.
+The diagnostic includes the record field when the manifest supplies one.
+
 ## Kinds
 
 Some different quantities share SI dimensions: hertz and becquerel, joule and newton-metre.
