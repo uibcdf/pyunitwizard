@@ -15,6 +15,10 @@ VERIFICATIONS = {"reproduced", "measured", "inspected", "upstream", "asserted"}
 SEVERITIES = {"critical", "high", "medium", "low"}
 OWN_ISSUE = re.compile(r"^uibcdf/pyunitwizard#[1-9]\d*$")
 CROSS_REPOSITORY_ISSUE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[1-9]\d*$")
+FORGEJO_ISSUE = re.compile(
+    r"https://git\.uibcdf\.org/MolI/"
+    r"(?P<repository>[A-Za-z0-9_.-]+)/issues/(?P<number>[1-9][0-9]*)"
+)
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PYTHON_IDENTIFIER = re.compile(r"^[A-Za-z_]\w*$")
 GUARD_POLICY_EFFECTIVE_DATE = "2026-09-20"
@@ -169,8 +173,12 @@ def validate_report(report: Report) -> list[str]:
         for key in ("summary", "issue", "status", "opened", "verification", "area")
         if not fields.get(key)
     ]
-    if not OWN_ISSUE.fullmatch(str(fields.get("issue", ""))):
-        errors.append(f"{prefix}: issue must be uibcdf/pyunitwizard#<positive integer>")
+    issue = str(fields.get("issue", ""))
+    forgejo = FORGEJO_ISSUE.fullmatch(issue)
+    if not OWN_ISSUE.fullmatch(issue) and (forgejo is None or forgejo["repository"].lower() != "pyunitwizard"):
+        errors.append(
+            f"{prefix}: issue must be uibcdf/pyunitwizard#<positive integer> or a PyUnitWizard Forgejo issue URL"
+        )
     if not DATE.fullmatch(str(fields.get("opened", ""))):
         errors.append(f"{prefix}: opened must be an ISO date")
 
@@ -198,7 +206,7 @@ def validate_report(report: Report) -> list[str]:
             errors.append(f"{prefix}: {key} must be an inline list")
             continue
         for reference in references:
-            if not CROSS_REPOSITORY_ISSUE.fullmatch(reference):
+            if not (CROSS_REPOSITORY_ISSUE.fullmatch(reference) or FORGEJO_ISSUE.fullmatch(reference)):
                 errors.append(f"{prefix}: invalid {key} reference {reference!r}")
     if status == "blocked" and not fields.get("blocked_by"):
         errors.append(f"{prefix}: blocked requires at least one blocked_by issue")

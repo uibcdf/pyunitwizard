@@ -1,6 +1,6 @@
 ---
 summary: One line, present tense. Becomes the issue title.
-issue: uibcdf/pyunitwizard#000
+issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/000
 status: open
 opened: 2026-01-01
 closed:
