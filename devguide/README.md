@@ -61,7 +61,9 @@ This directory contains operational guidance for maintaining and releasing PyUni
 - Current head relative to tag: run `git describe --tags --always` (post-tag hardening in `main`).
 - Latest stabilized tags before RC: `0.18.2`, `0.18.3`, `0.18.4`.
 - Stable target: `1.0.0`.
-- Publicly supported Python versions: `3.11`–`3.14`; routine CI uses `3.14`.
+- Publicly supported Python versions: `3.11`–`3.14`. Routine validation targets
+  Linux/Python `3.14`. The [local CI checkpoint](pending_proposals/local_ci_policy_receiving.md)
+  records current evidence and pending hosted checks.
   The qualified baseline, storage/dialect and prepared-attribution installed profiles
   cover Linux and macOS arm64 on all four minors. OpenFF 0.4.0 covers
   Python `3.12`–`3.14` with Pint `>=0.25,<0.26`.
