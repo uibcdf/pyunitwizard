@@ -5,6 +5,28 @@ GitHub issue mappings and recovery status.
 
 This directory contains operational guidance for maintaining and releasing PyUnitWizard.
 
+## Current checkpoint (2026-11-24)
+
+- **Source and tests.** Internal work resumes from `main` on
+  [Forgejo](https://git.uibcdf.org/MolI/pyunitwizard/src/branch/main).
+  The [local validation record](pending_proposals/local_ci_policy_receiving.md)
+  identifies the exact tested source, Linux/Python 3.14 profiles and results.
+  [PyUnitWizard #5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) tracks
+  hosted checks and the remaining source and installed matrices. Resume hosted
+  checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)
+  can run them against the integrated revision.
+- **Conda publication.** The latest public version recorded here is
+  [0.29.5](release_0.29.5_notes.md). The next publication awaits the approved
+  GitHub-independent procedure in [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70).
+  Resume candidate qualification once the platform decision and MolSysSuite
+  member instructions are available.
+- **Issue follow-up.** The [recovery table](ISSUE_TRACKING.md#partial-offline-recoveries)
+  links the three shipped fixes and the TypeScript reader request. The
+  [forallpeople](https://git.uibcdf.org/MolI/pyunitwizard/issues/1),
+  [Pydantic](https://git.uibcdf.org/MolI/pyunitwizard/issues/2) and
+  [live native form](https://git.uibcdf.org/MolI/pyunitwizard/issues/3)
+  proposals remain deferred.
+
 ## Documents
 
 - `unreleased_notes.md`: historical bounded source measurements now delivered in 0.29.1.

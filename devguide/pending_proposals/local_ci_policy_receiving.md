@@ -68,7 +68,8 @@ wall deadline for each full run. The run receipts confirmed process cleanup.
 - Candidate-specific installed Conda profiles, including prepared attribution,
   and public build, release and publication gates. These require the respective
   candidate and dependency closure. PyUnitWizard maintainers recover this
-  evidence through the existing platform and release routes.
+  evidence once the approved GitHub-independent publication procedure and
+  MolSysSuite member instructions are available. [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70)
 
 ## Policy proposal for review
 

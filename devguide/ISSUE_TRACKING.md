@@ -101,11 +101,25 @@ shows the number copied and the count reported by GitHub.
 | [#154](https://github.com/uibcdf/pyunitwizard/issues/154) | [#4](https://git.uibcdf.org/MolI/pyunitwizard/issues/4) | open | 0 / 0 |
 | [#157](https://github.com/uibcdf/pyunitwizard/issues/157) | [#5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) | open | 4 / 4 |
 
-## Historical references awaiting recovery
+## Partial offline recoveries
+
+The Forgejo dossiers retain the available source text and provenance. Reconcile
+their original histories when GitHub access is restored. The local dispositions
+below apply to the Forgejo source and discussion.
+
+| Original GitHub issue | Forgejo dossier | Local disposition |
+| --- | --- | --- |
+| [#155](https://github.com/uibcdf/pyunitwizard/issues/155) | [#84](https://git.uibcdf.org/MolI/pyunitwizard/issues/84) | Fast-track unit conversion fixed in [`60066ce`](https://git.uibcdf.org/MolI/pyunitwizard/commit/60066ceb1005c9216abe8b8ca68139f3e1539d42). Local regression evidence is in the dossier. |
+| [#156](https://github.com/uibcdf/pyunitwizard/issues/156) | [#85](https://git.uibcdf.org/MolI/pyunitwizard/issues/85) | Elementary-charge conversion fixed in [`1292038`](https://git.uibcdf.org/MolI/pyunitwizard/commit/1292038ec2c17a498ceeaa518c8f9eded613cb48). BindingMT confirmed the scalar result and strict `BindingInterface` check. |
+| [#158](https://github.com/uibcdf/pyunitwizard/issues/158) | [#86](https://git.uibcdf.org/MolI/pyunitwizard/issues/86) | Malformed record metadata fixed in [`f573034`](https://git.uibcdf.org/MolI/pyunitwizard/commit/f5730349c241f95c322ae26572aa1a0b08706626). Local regression evidence is in the dossier. |
+| [#159](https://github.com/uibcdf/pyunitwizard/issues/159) | [#82](https://git.uibcdf.org/MolI/pyunitwizard/issues/82) | TypeScript QuantityRecord reader capability awaits scope and ownership review with its consumer. |
+
+## Historical references from the initial inventory
 
 These references occur in versioned documents or commits and were absent
-from the authenticated GitHub listing. The evidence identifies the reference.
-Verify authorship and availability when the source becomes accessible.
+from the authenticated GitHub listing at migration. The evidence identifies the
+reference. The table above gives the later partial recoveries. Verify authorship
+and availability when the source becomes accessible.
 
 | GitHub | Type | Evidence |
 | --- | --- | --- |
@@ -138,7 +152,8 @@ Numbering gaps without a documented reference (1)
 
 #67.
 
-27 comments remain pending across 9 imported threads.
+The initial export recorded 27 comments awaiting recovery across 9 imported
+threads.
 Append recovered comments to the mapped thread using their original IDs and
 provenance. Extend the table with the source ID and Forgejo number when a
 missing issue is recovered.
