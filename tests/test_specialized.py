@@ -21,14 +21,37 @@ def test_dynamic_fast_track_registration():
     assert puw.get_value(output) == pytest.approx(np.float64(1e9))
 
 
-def test_specialized_passthrough_for_plain_ndarray():
+@pytest.mark.parametrize("array_type", [np.array, np.ma.array])
+def test_specialized_passthrough_for_unitless_ndarray(array_type):
     puw.configure.reset()
     puw.configure.load_library(["pint"])
 
     puw.register_fast_track("nanometers", puw.unit("nm"))
-    array = np.array([1.0, 2.0, 3.0], dtype=np.float64)
+    array = array_type([1.0, 2.0, 3.0], dtype=np.float64)
 
     assert puw.to_nanometers(array) is array
+
+
+@pytest.mark.parametrize("value", [1000.0, np.array([1000.0, -2500.0])])
+def test_unyt_fast_track_converts_to_the_registered_unit(value):
+    pytest.importorskip("unyt")
+    with puw.context(default_form="unyt", default_parser="pint", standard_units=["pm", "fs"]):
+        puw.register_fast_track("unyt_nanometers", puw.unit("nm"))
+        to_nanometers = puw.fast_track.to_unyt_nanometers
+        puw.register_fast_track("unyt_nanometers", puw.unit("nanometer"))
+        assert puw.fast_track.to_unyt_nanometers is to_nanometers
+
+        quantity = puw.quantity(value, "pm")
+        policy = puw.configure.report()
+        result = to_nanometers(quantity)
+
+        assert puw.get_form(result) == "unyt"
+        assert puw.has_unit(result, "nm")
+        np.testing.assert_allclose(puw.get_value(result), np.asarray(value) * 1e-3)
+        assert to_nanometers(result) is result
+        assert puw.has_unit(quantity, "pm")
+        np.testing.assert_array_equal(puw.get_value(quantity), value)
+        assert puw.configure.report() == policy
 
 
 def test_specialized_passthrough_does_not_use_general_unit_extraction(monkeypatch):

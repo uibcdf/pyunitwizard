@@ -147,6 +147,10 @@ Registering that name for a different unit raises `FastTrackConflictError`, so
 library import order cannot silently redefine an existing fast track. Use a
 namespaced name when two integrations require different semantics.
 
+A fast track converts quantities, including unyt arrays, to its registered
+unit under any session policy. An already matching quantity or a trusted
+unitless NumPy array passes through by identity.
+
 ## Recommended baseline
 
 ```python

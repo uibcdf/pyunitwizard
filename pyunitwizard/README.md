@@ -74,6 +74,9 @@ form, these APIs preserve the original quantity object instead of extracting or
 converting its magnitude. Requests that change backend form still use the full
 conversion path.
 
+Fast tracks check the units of quantity-bearing NumPy subclasses such as unyt
+arrays. Trusted unitless arrays still pass through by identity.
+
 When a string unit is parsed and returned as Pint, `unit()` reuses its cached
 definition in a fresh unit object. `quantity(value, unit_string)` uses that
 resolution to construct the requested Pint quantity directly.

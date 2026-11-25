@@ -54,11 +54,11 @@ def register_fast_track(name: str, target_unit: Any) -> None:
 
 def _register_fast_track(attribute_name: str, target_unit: Any) -> None:
     from .conversion import convert
-    from .introspection import has_unit
+    from .introspection import get_form, has_unit
 
     def to_standard(obj, parser=None):
-        # 1. Bypass for naked arrays (trusted internal calls)
-        if isinstance(obj, np.ndarray):
+        # A backend quantity can inherit from ndarray and still need conversion.
+        if type(obj) is np.ndarray or (isinstance(obj, np.ndarray) and get_form(obj, raise_exception=False) is None):
             return obj
 
         # 2. Bypass if already in the right unit
