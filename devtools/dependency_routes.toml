@@ -103,8 +103,8 @@ reason = "Reviewed under #44: public Conda import smoke covers Python 3.11-3.14;
 
 [[workflows]]
 path = ".github/workflows/molsyssuite-policy.yml"
-sha256 = "6cc62208156f765ca0456e3bc5f398934263e03afc7063c69afa692c5dafdffd"
-reason = "Pinned reusable governance call; does not install the scientific runtime"
+sha256 = "7000a5b495c77a7dbceedfd4f1089df6919ab576169747bfe9047e3acc103da9"
+reason = "Reviewed for PyUnitWizard Forgejo #5. The pinned policy-v1.6.0 runs repository conformance and Ruff with Python 3.14."
 
 [[workflows]]
 path = ".github/workflows/openff_interop.yaml"
