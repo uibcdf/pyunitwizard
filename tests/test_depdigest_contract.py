@@ -44,6 +44,13 @@ def test_depdigest_mapping_is_consistent_with_supported_forms():
     assert set(mapping.keys()).issubset(supported)
 
 
+def test_argdigest_install_hint_uses_uibcdf_conda():
+    route = puw_depdigest.LIBRARIES["argdigest"]
+    assert route["pypi"] is None
+    assert route["conda"] == "argdigest"
+    assert route["channel"] == "uibcdf"
+
+
 def test_missing_backend_is_still_guarded_without_a_decorator_on_convert():
     """`convert()` declares no backend dependency, and must still be guarded.
 

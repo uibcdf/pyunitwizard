@@ -23,6 +23,9 @@ conda create -n pyunitwizard-source -c uibcdf -c conda-forge python=3.14 \
 conda activate pyunitwizard-source
 ```
 
+The ArgDigest entry in `depdigest.get_info("pyunitwizard")` points to
+`conda install -c uibcdf argdigest`.
+
 Then install the released source tag without asking pip to resolve those
 Conda-provided dependencies from PyPI:
 

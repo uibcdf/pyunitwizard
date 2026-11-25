@@ -8,7 +8,7 @@ LIBRARIES = {
     "pyarrow": {"type": "soft", "pypi": "pyarrow", "conda": "pyarrow"},
     "cf_units": {"type": "soft", "pypi": "cf-units", "conda": "cf-units"},
     "h5py": {"type": "soft", "pypi": "h5py", "conda": "h5py"},
-    "argdigest": {"type": "hard", "pypi": "argdigest", "conda": "argdigest"},
+    "argdigest": {"type": "hard", "pypi": None, "conda": "argdigest", "channel": "uibcdf"},
     "ackredit": {"type": "soft", "pypi": None, "conda": None},
     "numpy": {"type": "hard", "pypi": "numpy"},
     "pint": {"type": "hard", "pypi": "Pint"},
