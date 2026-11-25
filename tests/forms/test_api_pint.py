@@ -24,6 +24,53 @@ def test_api_pint_string_to_unit_and_translation_helpers():
     assert "nm" in str(astropy_unit).lower() or "nanometer" in str(astropy_unit).lower()
 
 
+def test_pint_parser_constructs_unyt_elementary_charge():
+    unyt = pytest.importorskip("unyt")
+    from unyt.unit_registry import default_unit_registry
+
+    with puw.context(default_form="unyt", default_parser="pint", standard_units=["pm", "fs"]):
+        policy = puw.configure.report()
+        shared_units = default_unit_registry.lut.copy()
+
+        charge = puw.quantity(1, "e")
+
+        assert isinstance(charge, unyt.unyt_quantity)
+        assert charge.units == puw.unit("elementary_charge")
+        assert puw.get_value(charge, to_unit="e") == 1
+        assert charge.to_value("C") == pytest.approx(1.602176634e-19, rel=1e-12, abs=0)
+        assert puw.check(charge, dimensionality={"[A]": 1, "[T]": 1})
+        assert default_unit_registry.lut == shared_units
+        assert puw.configure.report() == policy
+
+
+@pytest.mark.parametrize(
+    "source_unit, target_unit, scale",
+    [
+        ("elementary_charge", "C", 1.602176634e-19),
+        ("millielementary_charge", "C", 1.602176634e-22),
+        ("elementary_charge / nanometer**3", "C / nm**3", 1.602176634e-19),
+    ],
+)
+def test_pint_unyt_elementary_charge_round_trip(source_unit, target_unit, scale):
+    unyt = pytest.importorskip("unyt")
+    values = np.array([[-2.0, 0.0], [1.0, 3.0]])
+    source = api_pint.ureg.Quantity(values, source_unit)
+
+    translated = puw.convert(source, to_form="unyt")
+    translated_unit = puw.convert(source.units, to_form="unyt", to_type="unit")
+
+    assert isinstance(translated, unyt.unyt_array)
+    assert translated.units == translated_unit
+    assert translated.dtype == values.dtype
+    np.testing.assert_array_equal(translated.value, values)
+    np.testing.assert_allclose(translated.to_value(target_unit), values * scale, rtol=1e-12, atol=0)
+
+    restored = puw.convert(translated, to_form="pint")
+    restored_unit = puw.convert(translated_unit, to_form="pint", to_type="unit")
+    assert restored.units == restored_unit == source.units
+    np.testing.assert_array_equal(restored.magnitude, values)
+
+
 @pytest.mark.parametrize("spelling", ["dalton", "Da", "amu", "unified_atomic_mass_unit", "kilodalton", "millidalton"])
 @pytest.mark.parametrize("suffix", ["", "/nanometer**3", "**2", "**-1", "**0.5"])
 def test_pint_atomic_mass_quantities_and_units_reach_unyt(spelling, suffix):

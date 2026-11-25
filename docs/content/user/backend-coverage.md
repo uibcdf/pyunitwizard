@@ -19,6 +19,10 @@ In practical terms:
   arithmetic. Adjacent input values can still round to the same output value.
 - OpenMM, unyt, and Astropy are fully valid targets, but string parsing and
   representation conventions may differ from Pint-centric examples.
+- The Pint parser accepts `e` and `elementary_charge` for unyt output.
+  `puw.quantity(1, "e", form="unyt", parser="pint")` gives a unyt scalar
+  equal to `1.602176634e-19` coulombs. The charge unit travels with the
+  quantity in its own unyt registry, including when read from a `QuantityRecord`.
 - Astropy accepts thermochemical `cal`, `calorie`, `kcal` and `kilocalorie`,
   including `kcal/mol`: one calorie is exactly 4.184 joules. For example,
   `puw.get_value(puw.quantity(12.552, 'kJ/mol', form='astropy.units'),

@@ -92,6 +92,23 @@ def test_a_record_reaches_other_backends(form):
     assert np.allclose(puw.get_value(q, to_unit="angstrom"), [15.0, 25.0])
 
 
+def test_elementary_charge_record_reaches_unyt():
+    pytest.importorskip("unyt")
+    field = "net_charge"
+    source = puw.quantity([-1.0, 0.0, 2.0], "elementary_charge", form="pint", parser="pint")
+    payload = _through_json(QuantityRecord.from_quantity(source, field=field).to_dict())
+    record = QuantityRecord.from_dict(payload)
+
+    with puw.context(default_form="unyt", default_parser="pint", standard_units=["pm", "fs"]):
+        policy = puw.configure.report()
+        charge = record.to_quantity(field=field, unit="e", dimensionality={"[A]": 1, "[T]": 1}, form="unyt")
+
+        assert puw.get_form(charge) == "unyt"
+        np.testing.assert_array_equal(puw.get_value(charge, to_unit="e"), [-1.0, 0.0, 2.0])
+        assert QuantityRecord.from_quantity(charge, field=field).to_dict() == payload
+        assert puw.configure.report() == policy
+
+
 # --- integrity: every change made outside the codec is refused ---------------------------------
 
 

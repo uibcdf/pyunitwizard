@@ -100,6 +100,11 @@ units support quantity and unit round trips without changing either shared
 registry. Native backend atomic-mass constants and the existing OpenMM mass
 convention are preserved; this does not align the providers' CODATA revisions.
 
+The same conversion-local registry supports elementary charge from Pint to
+unyt. Both `e` and `elementary_charge` resolve through Pint and retain their
+charge scale in unyt. The bridge supports scalar and array quantities, units,
+and `QuantityRecord` reads into unyt.
+
 The unyt-to-Astropy and unyt-to-OpenMM translators, and the unyt dimensionality
 adapter, reuse the shared Pint registry through `quantity_to_pint`. These
 operations do not construct a fresh registry for each call. The public

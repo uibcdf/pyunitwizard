@@ -555,9 +555,15 @@ def unit_to_openmm_unit(unit: pint.Unit):
 
 ## To Unyt
 
+_UNYT_REFERENCE_UNITS = {
+    "dalton": "amu",
+    "unified_atomic_mass_unit": "amu",
+    "elementary_charge": "coulomb",
+}
+
 
 def quantity_to_unyt(quantity: pint.Quantity) -> Any:
-    """Translate to unyt, including atomic-mass names and prefixes.
+    """Translate to unyt, including atomic-mass and elementary-charge units.
 
     Parameters
     -----------
@@ -574,32 +580,41 @@ def quantity_to_unyt(quantity: pint.Quantity) -> Any:
     unyt.exceptions.UnitParseError
         If a remaining source unit is unsupported by unyt.
     pint.DimensionalityError
-        If an atomic-mass name has an incompatible source definition.
+        If a translated name has an incompatible source definition.
 
     Examples
     --------
     >>> quantity_to_unyt(Q_(12.0, "dalton"))
     unyt_quantity(12., 'dalton')
     """
-    from unyt import Unit, UnitRegistry, dimensions, unyt_array
+    from unyt import Unit, UnitRegistry, unyt_array
     from unyt.unit_registry import default_unit_registry
 
     registry = quantity._REGISTRY
     destination = None
     for name in quantity._units:
-        bases = registry.parse_unit_name(name)
-        if any(base in {"dalton", "unified_atomic_mass_unit"} for _, base, _ in bases):
-            # Use Pint's definition and prefix scale, never its display symbol.
-            # Keep the name for reversible unit-only translation, and leave
-            # unyt's shared registry untouched.
-            if destination is None:
-                destination = UnitRegistry(
-                    lut=default_unit_registry.lut.copy(),
-                    add_default_symbols=False,
-                    unit_system=default_unit_registry.unit_system,
-                )
-            scale = registry.Quantity(1, name).to("amu").magnitude
-            destination.add(name, float(scale) * Unit("amu").base_value, dimensions.mass)
+        reference_name = next(
+            (
+                _UNYT_REFERENCE_UNITS[base]
+                for _, base, _ in registry.parse_unit_name(name)
+                if base in _UNYT_REFERENCE_UNITS
+            ),
+            None,
+        )
+        if reference_name is None:
+            continue
+
+        # Keep the Pint name and prefix scale for reversible unit translation.
+        # Register it on this conversion's registry only.
+        if destination is None:
+            destination = UnitRegistry(
+                lut=default_unit_registry.lut.copy(),
+                add_default_symbols=False,
+                unit_system=default_unit_registry.unit_system,
+            )
+        reference = Unit(reference_name)
+        scale = registry.Quantity(1, name).to(reference_name).magnitude
+        destination.add(name, float(scale) * reference.base_value, reference.dimensions)
 
     return unyt_array.from_pint(quantity, unit_registry=destination)
 
@@ -615,7 +630,7 @@ def unit_to_unyt(unit: pint.Unit) -> Any:
     Returns
     -------
     unyt.Unit
-        Equivalent unit, retaining atomic-mass prefix scales.
+        Equivalent unit, retaining atomic-mass and elementary-charge prefix scales.
     """
 
     from .api_unyt import get_unit as get_unyt_unit
