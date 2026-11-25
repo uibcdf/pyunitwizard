@@ -50,8 +50,8 @@ This directory contains operational guidance for maintaining and releasing PyUni
 
 ## Current baseline
 
-- Latest public release: [`0.29.1`](release_0.29.1_notes.md), published on
-  2026-11-06 UTC through GitHub and the public `uibcdf` Conda channel.
+- Latest public release: [`0.29.5`](release_0.29.5_notes.md), published on
+  2026-11-12 UTC through GitHub and the public `uibcdf` Conda channel.
 - Current pre-`1.0.0` line: `0.29.x`. Published provisional capabilities are
   separate from stable-contract admission and member source adoption.
 - Completed release-candidate line: `0.21.x`.
