@@ -9,6 +9,7 @@ from functools import lru_cache
 from typing import Any, Optional, Union
 
 import numpy as np
+import smonitor
 from smonitor import signal
 
 from .. import kernel
@@ -59,28 +60,42 @@ def _external_callsite() -> str:
 def _record_redundant_conversion(
     *,
     form_in: str,
-    to_unit: Optional[str],
+    to_unit: Any,
     to_form: Optional[str],
     to_type: Optional[str],
 ) -> None:
     global _REDUNDANT_CONVERSION_FALLBACK_EMITTED
 
+    capture_allowed = False
+    policy = None
+    callsite = "unknown"
     try:
-        from smonitor.core.manager import get_manager
+        # Older supported SMonitor versions only have the global enable switch.
+        get_policy = getattr(smonitor, "get_capture_policy", None)
+        if get_policy is not None:
+            policy = get_policy()
+            if not (policy.inherited_context and policy.extra):
+                return
+        capture_allowed = True
+        manager = smonitor.get_manager()
+        if not manager.enabled:
+            return
 
-        get_manager().record_redundant_conversion(
-            _external_callsite(),
+        callsite = _external_callsite()
+        manager.record_redundant_conversion(
+            callsite,
             form_in=form_in,
-            to_unit=to_unit,
+            to_unit=str(to_unit) if to_unit is not None else None,
             to_form=to_form,
             to_type=to_type,
         )
     except Exception as exc:
-        if not _REDUNDANT_CONVERSION_FALLBACK_EMITTED:
+        if capture_allowed and not _REDUNDANT_CONVERSION_FALLBACK_EMITTED:
+            detail = exc if policy is None or policy.exception_text else type(exc).__name__
             _LOGGER.warning(
                 "Failed to record redundant-conversion telemetry (caller=%s, signal=redundant_conversion): %s",
-                _external_callsite(),
-                exc,
+                callsite,
+                detail,
             )
             _REDUNDANT_CONVERSION_FALLBACK_EMITTED = True
 
@@ -201,7 +216,7 @@ def convert(
         if has_unit(quantity_or_unit, to_unit, parser=parser) is True:
             _record_redundant_conversion(
                 form_in=form_in,
-                to_unit=str(to_unit),
+                to_unit=to_unit,
                 to_form=to_form,
                 to_type=to_type,
             )

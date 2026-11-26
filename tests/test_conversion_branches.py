@@ -1,4 +1,5 @@
 import importlib
+from contextlib import nullcontext
 
 import pytest
 import smonitor
@@ -190,6 +191,42 @@ def test_convert_redundant_passthrough_records_aggregated_counter():
     report = manager.report()
     assert report["redundant_conversions_total"] >= 1
     assert report["top_redundant_conversions"]
+
+
+@pytest.mark.parametrize(
+    ("enabled", "restrictions"),
+    [(False, {}), (True, {"extra": False}), (True, {"inherited_context": False})],
+)
+def test_convert_skips_redundant_telemetry_preparation_when_restricted(monkeypatch, enabled, restrictions):
+    from pyunitwizard.api import conversion
+
+    scope = nullcontext()
+    if restrictions:
+        if not hasattr(smonitor, "diagnostic_scope"):
+            pytest.skip("This SMonitor version does not support scoped capture")
+        scope = smonitor.diagnostic_scope(smonitor.CapturePolicy(**restrictions))
+
+    _configure_pint()
+    quantity = puw.quantity(1.25, "nanometer", form="pint")
+    manager = smonitor.get_manager()
+    previous_enabled = manager.enabled
+    callsite_reads = []
+
+    def read_callsite():
+        callsite_reads.append(True)
+        return "test.private:convert:1"
+
+    monkeypatch.setattr(conversion, "_external_callsite", read_callsite)
+    before = manager.report()["redundant_conversions_total"]
+    manager.configure(enabled=enabled, handlers=[])
+    try:
+        with scope:
+            assert puw.convert(quantity, to_unit="nanometer") is quantity
+    finally:
+        manager.configure(enabled=previous_enabled, handlers=[])
+
+    assert callsite_reads == []
+    assert manager.report()["redundant_conversions_total"] == before
 
 
 def test_convert_quantity_already_in_target_unit_returns_same_object():

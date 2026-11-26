@@ -74,6 +74,11 @@ form, these APIs preserve the original quantity object instead of extracting or
 converting its magnitude. Requests that change backend form still use the full
 conversion path.
 
+Redundant-conversion diagnostics collect the caller and target unit when
+SMonitor is enabled and the active capture policy permits both inherited
+context and extras. With SMonitor versions that predate scoped capture,
+the global enable switch controls recording.
+
 Fast tracks check the units of quantity-bearing NumPy subclasses such as unyt
 arrays. Trusted unitless arrays still pass through by identity.
 

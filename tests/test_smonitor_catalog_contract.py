@@ -1,4 +1,5 @@
 import logging
+from contextlib import nullcontext
 
 import pytest
 import smonitor
@@ -43,17 +44,22 @@ def test_signal_contract_declares_required_extra_per_source():
         assert len(spec["extra_required"]) >= 1, source
 
 
-def test_redundant_conversion_telemetry_failure_has_logging_fallback(monkeypatch, caplog):
-    import smonitor.core.manager
+@pytest.mark.parametrize("exception_text", [True, False])
+def test_redundant_conversion_telemetry_failure_has_logging_fallback(monkeypatch, caplog, exception_text):
+    scope = nullcontext()
+    if not exception_text:
+        if not hasattr(smonitor, "diagnostic_scope"):
+            pytest.skip("This SMonitor version does not support scoped capture")
+        scope = smonitor.diagnostic_scope(smonitor.CapturePolicy(exception_text=False))
 
-    conversion._REDUNDANT_CONVERSION_FALLBACK_EMITTED = False
+    monkeypatch.setattr(conversion, "_REDUNDANT_CONVERSION_FALLBACK_EMITTED", False)
 
     def fail_to_get_manager():
         raise RuntimeError("manager unavailable")
 
-    monkeypatch.setattr(smonitor.core.manager, "get_manager", fail_to_get_manager)
+    monkeypatch.setattr(smonitor, "get_manager", fail_to_get_manager)
 
-    with caplog.at_level(logging.WARNING, logger="pyunitwizard.api.conversion"):
+    with scope, caplog.at_level(logging.WARNING, logger="pyunitwizard.api.conversion"):
         conversion._record_redundant_conversion(
             form_in="pint",
             to_unit=None,
@@ -62,4 +68,4 @@ def test_redundant_conversion_telemetry_failure_has_logging_fallback(monkeypatch
         )
 
     assert "redundant-conversion telemetry" in caplog.text
-    assert "manager unavailable" in caplog.text
+    assert ("manager unavailable" in caplog.text) is exception_text
