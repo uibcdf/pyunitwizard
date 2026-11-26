@@ -1,4 +1,7 @@
+import pytest
+
 import pyunitwizard as puw
+from pyunitwizard.api import comparison, introspection
 from pyunitwizard.api.comparison import _compatible_dimensionalities
 
 
@@ -49,6 +52,26 @@ def test_are_equal_unit_vs_quantity_falls_back_to_false():
 def test_are_compatible_dimensionless_cross_form_try_branch():
     _configure_pint()
     assert puw.are_compatible("0.0 radians", puw.quantity(1.0, "radian", form="pint"))
+
+
+@pytest.mark.parametrize(("target_unit", "compatible"), [("centimeter", True), ("second", False)])
+def test_are_compatible_looks_up_each_dimensionality_once(monkeypatch, target_unit, compatible):
+    _configure_pint()
+    left = puw.quantity(1.0, "meter", form="pint")
+    right = puw.quantity(100.0, target_unit, form="pint")
+    original = introspection.get_dimensionality
+    looked_up = []
+
+    def observe(value):
+        looked_up.append(value)
+        return original(value)
+
+    monkeypatch.setattr(introspection, "get_dimensionality", observe)
+    monkeypatch.setattr(comparison, "get_dimensionality", observe)
+
+    assert puw.are_compatible(left, right) is compatible
+    assert len(looked_up) == 2
+    assert looked_up[0] is left and looked_up[1] is right
 
 
 def test_compatible_dimensionalities_fills_missing_keys_in_dim1():

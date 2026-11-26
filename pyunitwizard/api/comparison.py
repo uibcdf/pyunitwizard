@@ -12,7 +12,6 @@ from ..forms import dict_compatibility
 from .introspection import (
     get_dimensionality,
     get_form,
-    is_dimensionless,
     is_quantity,
     is_unit,
 )
@@ -179,7 +178,8 @@ def are_compatible(
     quantity_or_unit_2: QuantityOrUnit,
 ) -> bool:
     """Check whether two quantities or units are compatible.
-    This means that they have the same dimensionalities.
+    This means that they have the same dimensionalities. When both operands
+    are dimensionless, the backend's rules determine compatibility.
 
     Parameters
     ----------
@@ -197,26 +197,22 @@ def are_compatible(
 
     from .conversion import convert
 
-    if is_dimensionless(quantity_or_unit_1) and is_dimensionless(quantity_or_unit_2):
-        form1 = get_form(quantity_or_unit_1)
-        form2 = get_form(quantity_or_unit_2)
+    dim1 = get_dimensionality(quantity_or_unit_1)
+    dim2 = get_dimensionality(quantity_or_unit_2)
+    if any(dim1.values()) or any(dim2.values()):
+        return _compatible_dimensionalities(dim1, dim2)
 
-        if form1 != form2:
-            try:
-                tmp = convert(quantity_or_unit_1, to_form=form2)
-                is_compatible = dict_compatibility[form2](tmp, quantity_or_unit_2)
-            except Exception:
-                tmp = convert(quantity_or_unit_2, to_form=form1)
-                is_compatible = dict_compatibility[form1](tmp, quantity_or_unit_1)
-        else:
-            is_compatible = dict_compatibility[form1](quantity_or_unit_1, quantity_or_unit_2)
-    else:
-        dim1 = get_dimensionality(quantity_or_unit_1)
-        dim2 = get_dimensionality(quantity_or_unit_2)
+    form1 = get_form(quantity_or_unit_1)
+    form2 = get_form(quantity_or_unit_2)
+    if form1 == form2:
+        return dict_compatibility[form1](quantity_or_unit_1, quantity_or_unit_2)
 
-        is_compatible = _compatible_dimensionalities(dim1, dim2)
-
-    return is_compatible
+    try:
+        converted = convert(quantity_or_unit_1, to_form=form2)
+        return dict_compatibility[form2](converted, quantity_or_unit_2)
+    except Exception:
+        converted = convert(quantity_or_unit_2, to_form=form1)
+        return dict_compatibility[form1](converted, quantity_or_unit_1)
 
 
 def _compatible_dimensionalities(dim1: Dict[str, int], dim2: Dict[str, int]) -> bool:
