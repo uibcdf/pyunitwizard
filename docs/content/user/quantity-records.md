@@ -155,6 +155,9 @@ values = QuantityRecordBundle.from_dict(data).to_quantities(
 
 ## Encodings
 
+The [qrec/0.3 wire contract](qrec-0.3.md) describes the seal, numeric
+representation and the Python host verification workflow.
+
 - `to_dict(encoding="json")` writes readable lists. It refuses NaN and infinity, which JSON
   cannot hold, so that every JSON reader, not only Python's, can load the file.
 - `to_dict(encoding="base64")` writes the values' little-endian bytes (about 1.33 times

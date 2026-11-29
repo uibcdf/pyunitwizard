@@ -453,6 +453,22 @@ def test_the_standard_library_reference_reader_agrees():
             read_si(tampered, manifest["field"], manifest["si"]["exponents"])
 
 
+@pytest.mark.parametrize("encoding", ["json", "base64"])
+def test_reencoding_a_manifest_float_as_an_integer_changes_the_seal(encoding):
+    from pathlib import Path
+
+    path = Path(__file__).parent / "quantity_record_vectors" / "affine_celsius.json"
+    vector = json.loads(path.read_text(encoding="utf-8"))["record"]
+    payload = QuantityRecord.from_dict(vector).to_dict(encoding=encoding)
+    payload = _through_json(payload)
+    assert QuantityRecord.from_dict(payload).si["factor"] == 1.0
+
+    # A JavaScript JSON.parse/stringify round trip can change this token to 1.
+    payload["manifest"]["si"]["factor"] = 1
+    with pytest.raises(RecordError, match="the manifest was changed"):
+        QuantityRecord.from_dict(_through_json(payload))
+
+
 @pytest.mark.parametrize("field", ["coordinates", "atom_radii", "epsilon"])
 def test_published_topomt_records_keep_their_unit_under_another_session_policy(field):
     from pathlib import Path

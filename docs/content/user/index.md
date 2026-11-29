@@ -76,6 +76,7 @@ quickstart.md
 mini-library-walkthrough.md
 configuration.md
 quantity-records.md
+qrec-0.3.md
 quantity-records-why.md
 openff.md
 hdf5-cf.md
