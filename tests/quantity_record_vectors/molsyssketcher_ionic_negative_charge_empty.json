@@ -1,0 +1,30 @@
+{
+  "record": {
+    "block_digests": [
+      "blake2b-128:a7beafb8d52e21dd0552b9f8532e8274"
+    ],
+    "digest": "blake2b-128:95db3348d45724f169b2bb65492d4869",
+    "manifest": {
+      "blocks": [
+        0
+      ],
+      "dtype": "float64",
+      "field": "negative_charge",
+      "format": "qrec/0.3",
+      "shape": [
+        0
+      ],
+      "si": {
+        "exponents": {
+          "A": 1,
+          "s": 1
+        },
+        "factor": 1.602176634e-19,
+        "offset": 0.0
+      },
+      "unit": "elementary_charge"
+    },
+    "values": []
+  },
+  "si_values": []
+}

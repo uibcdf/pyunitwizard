@@ -431,7 +431,7 @@ def test_published_vectors_verify_and_are_reproduced_exactly():
         rebuilt = QuantityRecord.from_quantity(q, field=record.field, kind=record.kind)
         assert rebuilt.to_dict() == case["record"], path.name
         si = np.asarray(record.values, dtype=float).reshape(-1) * record.si["factor"] + record.si["offset"]
-        assert np.allclose(si, case["si_values"]), path.name
+        np.testing.assert_allclose(si, case["si_values"], rtol=1e-12, atol=0, err_msg=path.name)
 
 
 def test_the_standard_library_reference_reader_agrees():
@@ -446,7 +446,7 @@ def test_the_standard_library_reference_reader_agrees():
         case = json.loads(path.read_text(encoding="utf-8"))
         manifest = case["record"]["manifest"]
         values = read_si(case["record"], manifest["field"], manifest["si"]["exponents"])
-        assert np.allclose(values, case["si_values"]), path.name
+        np.testing.assert_allclose(values, case["si_values"], rtol=1e-12, atol=0, err_msg=path.name)
         tampered = copy.deepcopy(case["record"])
         tampered["manifest"]["unit"] = "tampered"
         with pytest.raises(ValueError):

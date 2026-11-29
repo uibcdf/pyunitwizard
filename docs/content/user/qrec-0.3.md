@@ -115,3 +115,27 @@ A saved host-verification marker describes the earlier handoff. When the
 browser opens a saved file independently, a supported browser reader would
 need to verify that file itself. Browser-reader scope remains under
 [PyUnitWizard issue 82](https://git.uibcdf.org/MolI/pyunitwizard/issues/82).
+
+## Ionic interaction vectors
+
+The source vectors in `tests/quantity_record_vectors/` with the
+`molsyssketcher_ionic_` prefix exercise the ionic page verified in Chromium
+and Qt through the Python host. The observed page and its evaluated-empty
+counterpart each carry three finite, one-dimensional `float64` columns.
+
+| Field | Canonical unit | Observed column | SI exponents |
+| --- | --- | --- | --- |
+| `distance` | `nanometer` | `[0.3, 0.3]` | `{"m": 1}` |
+| `positive_charge` | `elementary_charge` | `[1.0, 1.0]` | `{"A": 1, "s": 1}` |
+| `negative_charge` | `elementary_charge` | `[-1.0, -1.0]` | `{"A": 1, "s": 1}` |
+
+Each `_empty` vector retains the same field, dtype and unit with shape `[0]`.
+The `distance_ps` vector has a valid record seal and a time unit. A receiver
+expecting a distance must reject it. Other refusal controls request
+`positive_charge` from the valid negative-charge record, or flip the last
+hexadecimal digit of the top digest on the valid distance record.
+
+The test `tests/test_molsyssketcher_quantity_contract.py` runs the field and
+unit handshake under a picometer, femtosecond and coulomb session policy.
+The original page evidence and supported host scope are in
+[the MolSysSketcher receiving report](https://git.uibcdf.org/MolI/pyunitwizard/issues/82#issuecomment-12214).

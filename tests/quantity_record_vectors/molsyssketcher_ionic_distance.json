@@ -1,0 +1,35 @@
+{
+  "record": {
+    "block_digests": [
+      "blake2b-128:ca38c5ab48d3bf65d9bd4c78c7a41eb6"
+    ],
+    "digest": "blake2b-128:5755aa587b1c66ff0906143823d533bd",
+    "manifest": {
+      "blocks": [
+        2
+      ],
+      "dtype": "float64",
+      "field": "distance",
+      "format": "qrec/0.3",
+      "shape": [
+        2
+      ],
+      "si": {
+        "exponents": {
+          "m": 1
+        },
+        "factor": 1e-09,
+        "offset": 0.0
+      },
+      "unit": "nanometer"
+    },
+    "values": [
+      0.3,
+      0.3
+    ]
+  },
+  "si_values": [
+    3e-10,
+    3e-10
+  ]
+}

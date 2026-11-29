@@ -2,8 +2,8 @@
 
 The vectors freeze the format: tests assert that the library reproduces them byte for
 byte, and third parties use them to check their own readers. The expected SI values are
-written by hand here, independently of the implementation. Regenerate only with a format
-version change, and say so in the changelog.
+written by hand here, independently of the implementation. Existing vectors stay fixed
+for a format version. New vectors can extend the coverage of that version.
 """
 
 import json
@@ -48,6 +48,35 @@ CASES = {
         [1.0e-3],
     ),
 }
+
+# MolSysSketcher #51 / PyUnitWizard #82. The measured inputs are two observations
+# with the same distance and charges, and a page with no observations.
+ELEMENTARY_CHARGE_COULOMB = 1.602176634e-19
+for field, unit, value, si_value in (
+    ("distance", "nm", 0.3, 3e-10),
+    ("positive_charge", "e", 1.0, ELEMENTARY_CHARGE_COULOMB),
+    ("negative_charge", "e", -1.0, -ELEMENTARY_CHARGE_COULOMB),
+):
+    CASES[f"molsyssketcher_ionic_{field}"] = (
+        puw.quantity(np.full(2, value, dtype=np.float64), unit, form="pint", parser="pint"),
+        field,
+        None,
+        [si_value, si_value],
+    )
+    CASES[f"molsyssketcher_ionic_{field}_empty"] = (
+        puw.quantity(np.array([], dtype=np.float64), unit, form="pint", parser="pint"),
+        field,
+        None,
+        [],
+    )
+
+# A valid time record with the expected field exercises the receiver's unit check.
+CASES["molsyssketcher_ionic_distance_ps"] = (
+    puw.quantity(np.array([0.1, 0.2], dtype=np.float64), "ps", form="pint", parser="pint"),
+    "distance",
+    None,
+    [1e-13, 2e-13],
+)
 
 
 def main() -> None:

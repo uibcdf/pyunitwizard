@@ -1,0 +1,35 @@
+{
+  "record": {
+    "block_digests": [
+      "blake2b-128:21bc53803c714d6a32948c9ee66e983a"
+    ],
+    "digest": "blake2b-128:ea3970e78d70a723e5122a87b9c06069",
+    "manifest": {
+      "blocks": [
+        2
+      ],
+      "dtype": "float64",
+      "field": "distance",
+      "format": "qrec/0.3",
+      "shape": [
+        2
+      ],
+      "si": {
+        "exponents": {
+          "s": 1
+        },
+        "factor": 1e-12,
+        "offset": 0.0
+      },
+      "unit": "picosecond"
+    },
+    "values": [
+      0.1,
+      0.2
+    ]
+  },
+  "si_values": [
+    1e-13,
+    2e-13
+  ]
+}

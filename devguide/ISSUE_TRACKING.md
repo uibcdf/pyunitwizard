@@ -112,7 +112,7 @@ below apply to the Forgejo source and discussion.
 | [#155](https://github.com/uibcdf/pyunitwizard/issues/155) | [#84](https://git.uibcdf.org/MolI/pyunitwizard/issues/84) | Fast-track unit conversion fixed in [`60066ce`](https://git.uibcdf.org/MolI/pyunitwizard/commit/60066ceb1005c9216abe8b8ca68139f3e1539d42). Local regression evidence is in the dossier. |
 | [#156](https://github.com/uibcdf/pyunitwizard/issues/156) | [#85](https://git.uibcdf.org/MolI/pyunitwizard/issues/85) | Elementary-charge conversion fixed in [`1292038`](https://git.uibcdf.org/MolI/pyunitwizard/commit/1292038ec2c17a498ceeaa518c8f9eded613cb48). BindingMT confirmed the scalar result and strict `BindingInterface` check. |
 | [#158](https://github.com/uibcdf/pyunitwizard/issues/158) | [#86](https://git.uibcdf.org/MolI/pyunitwizard/issues/86) | Malformed record metadata fixed in [`f573034`](https://git.uibcdf.org/MolI/pyunitwizard/commit/f5730349c241f95c322ae26572aa1a0b08706626). Local regression evidence is in the dossier. |
-| [#159](https://github.com/uibcdf/pyunitwizard/issues/159) | [#82](https://git.uibcdf.org/MolI/pyunitwizard/issues/82) | TypeScript QuantityRecord reader capability awaits scope and ownership review with its consumer. |
+| [#159](https://github.com/uibcdf/pyunitwizard/issues/159) | [#82](https://git.uibcdf.org/MolI/pyunitwizard/issues/82) | [Python host acceptance](https://git.uibcdf.org/MolI/pyunitwizard/issues/82#issuecomment-12214) covers Chromium and Qt File Open at MolSysSketcher `75428fa` using PyUnitWizard source `3be57ce`. The ionic vectors under `tests/quantity_record_vectors/` cover this profile. Independent browser verification remains an optional workflow. |
 
 ## Historical references from the initial inventory
 
