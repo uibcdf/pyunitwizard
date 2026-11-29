@@ -1,0 +1,72 @@
+{
+  "bundle": {
+    "digest": "blake2b-128:c952556a18247f2b0c1f5a04320785fe",
+    "entries": {
+      "level": {
+        "dtype": "float64",
+        "shape": [],
+        "si": {
+          "exponents": {},
+          "factor": 0.2589254117941673,
+          "offset": 1.0
+        },
+        "unit": "decibel",
+        "values": 20.0
+      }
+    },
+    "format": "qrec-bundle/0.3"
+  },
+  "homogeneous": {
+    "block_digests": [
+      "blake2b-128:f771747a1d9a08913d0231364dc2454b"
+    ],
+    "digest": "blake2b-128:e0ab558919811fd51cbf216872ed457d",
+    "manifest": {
+      "blocks": [
+        1
+      ],
+      "dtype": "float64",
+      "field": "level",
+      "format": "qrec/0.3",
+      "shape": [],
+      "si": {
+        "exponents": {},
+        "factor": 0.2589254117941673,
+        "offset": 1.0
+      },
+      "unit": "decibel"
+    },
+    "values": 20.0
+  },
+  "tagged": {
+    "block_digests": [
+      "blake2b-128:d10a4be8b9b9ff97c09d5817bcb8e59d"
+    ],
+    "codes": [
+      0
+    ],
+    "digest": "blake2b-128:558830b821b6a511dcd15f22d4728835",
+    "manifest": {
+      "descriptors": [
+        {
+          "si": {
+            "exponents": {},
+            "factor": 0.2589254117941673,
+            "offset": 1.0
+          },
+          "unit": "decibel"
+        }
+      ],
+      "dtype": "float64",
+      "field": "level",
+      "format": "qrec-tagged/0.1",
+      "layout": "tagged",
+      "shape": [
+        1
+      ]
+    },
+    "values": [
+      20.0
+    ]
+  }
+}

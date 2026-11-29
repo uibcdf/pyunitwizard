@@ -178,8 +178,16 @@ def _canonical_name(unit: Any) -> str:
 
 @lru_cache(maxsize=None)
 def _describe(unit: str) -> str:
+    from pint.facets.nonmultiplicative.definitions import OffsetConverter
+    from pint.util import to_units_container
+
     ureg = _registry()
     one = ureg.Quantity(1.0, unit)
+    for name in to_units_container(one.units):
+        converter = ureg._units[name].converter
+        if not (converter.is_multiplicative or isinstance(converter, OffsetConverter)):
+            raise RecordError(reason=f"nonlinear unit {unit!r} must be converted before sealing")
+
     zero = ureg.Quantity(0.0, unit)
     base_one, base_zero = one.to_base_units(), zero.to_base_units()
     exponents: Dict[str, Any] = {}
@@ -403,7 +411,8 @@ class QuantityRecord:
         Raises
         ------
         RecordError
-            If ``quantity`` is not a quantity, or its values cannot be recorded.
+            If ``quantity`` is not a quantity, its values cannot be recorded, or
+            the recording unit cannot be described by an affine conversion to SI.
         """
         q = _to_pint(quantity, unit)
         values = _normalize_dtype(np.asarray(q.magnitude))
@@ -422,7 +431,7 @@ class QuantityRecord:
         ------
         RecordError
             If the manifest is missing or malformed, the seal does not verify, or the unit's
-            name and SI description disagree.
+            name and SI description disagree or require a nonlinear conversion.
         """
         if not isinstance(data, Mapping) or not isinstance(data.get("manifest"), Mapping):
             raise RecordError(reason="no manifest; there is no default unit")
@@ -707,13 +716,14 @@ class QuantityRecord:
             raise RecordError(reason=f"the record belongs to {self.field!r}, not {field!r}", field=field)
         if kind is not None and self.kind != kind:
             raise RecordError(reason=f"expected kind {kind!r}, the record holds {self.kind!r}", field=self.field)
-        q = _registry().Quantity(np.array(self._values, copy=True), self.unit)
+        registry = _registry()
+        q = registry.Quantity(np.array(self._values, copy=True), self.unit)
         if unit is not None:
-            target = _descriptor(str(unit))
-            if target["si"]["exponents"] != self.si["exponents"]:
+            target = registry.Unit(unit)
+            if target.dimensionality != q.dimensionality:
                 raise RecordError(reason=f"{self.unit!r} cannot be read as {unit!r}", field=self.field)
-            if target["unit"] != self.unit:
-                q = q.to(target["unit"])
+            if target != q.units:
+                q = q.to(target)
         if dimensionality is not None and not check(q, dimensionality=dimensionality):
             raise RecordError(
                 reason=f"expected dimensionality {dimensionality}, the record holds {self.unit!r}", field=self.field

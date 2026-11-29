@@ -162,6 +162,27 @@ values = QuantityRecordBundle.from_dict(data).to_quantities(
 
 Both encodings preserve empty multidimensional arrays with their dtype and shape.
 
+## Nonlinear units
+
+The SI descriptor represents multiplicative and affine conversions. Convert
+logarithmic units to a representable unit explicitly before sealing. For
+example, `QuantityRecord.from_quantity(level, unit="dimensionless")` records a
+dimensionless ratio from a decibel quantity. For a level in dBm, use a power
+unit such as `watt`. A verified ratio can still be returned as a computing
+quantity in decibels with `to_quantity(unit="decibel", form="pint")`.
+
+Readers raise `RecordError` for a sealed descriptor of a nonlinear unit,
+including when it comes from an older writer. For recovery, keep the original
+file and use an isolated PyUnitWizard 0.29.5 environment with Pint to verify
+its seal and read the original values as a computing quantity. Declare the
+expected field and an explicit representable destination in `to_quantity`.
+Seal the converted quantity as a new record and verify it with the updated
+reader. For a tagged record, convert each homogeneous group by its descriptor.
+For a bundle, use `to_quantities(expected=..., form="pint")` to check its
+fields and dimensions, then convert each quantity with an explicit target
+unit before sealing the new bundle. The old scale and offset do not describe
+a logarithmic conversion.
+
 The optional provisional [HDF5 binding and CF unit tools](hdf5-cf.md) store
 numeric values with verified metadata and an explicitly negotiated CF label.
 The provisional [storage and layout extensions](record-extensions.md) implement
