@@ -56,6 +56,87 @@ sampled group RSS. Runs were single-CPU, low priority and monitored with a
 2 GiB group RSS stop threshold, a 13 GiB available-memory floor, and a five-minute
 wall deadline for each full run. The run receipts confirmed process cleanup.
 
+## Interim operating route
+
+MolI adopted [manual Linux validation and Conda publication](https://git.uibcdf.org/MolI/MolI/src/commit/fbf3c8c18bf43eb369917044a6e3a2be0cc34c14/devguide/policies/interim_linux_validation_and_conda.md)
+on 2026-11-25. The [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)
+is paused. The interim component scope is the applicable Linux x86_64/Python
+3.14 check suite, executed during an operator-approved
+[Ixtlilton turn](https://git.uibcdf.org/MolI/MolI-Infraestructura/issues/1)
+under whole-process resource limits. The existing hosted and other platform
+checks remain requirements for their respective qualification scopes.
+
+## Manual validation on 2026-11-28 CST
+
+The approved Ixtlilton turn tested
+[`0be3c75`](https://git.uibcdf.org/MolI/pyunitwizard/commit/0be3c75ab2721847b0dce1b3ac13e0b2313b047e)
+in an isolated checkout on Linux x86_64 with CPython 3.14.10. It used
+`MolI_dev@3.14`, temporary provider overlays, pytest 9.2.0 and Pytest
+Receptor 1.2.2. Each full source run used `python -B -m pytest --receptor=llm
+tests/`, with the profile's JUnit and coverage output paths. All three
+source runs exited zero.
+
+| Source profile | Passed | Case skips | Collection skips | Line coverage |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline with Pint 0.26.2 | 1,214 | 5 | 7 | 83.22% |
+| Storage and dialects with Pint 0.26.2 | 1,405 | 2 | 1 | 91.78% |
+| OpenFF 0.4.0 with Pint 0.25.3 | 1,235 | 4 | 6 | 84.79% |
+
+The storage and OpenFF lanes executed their respective provider-dependent
+cases. The intentional strict JSON/NaN skip is covered by
+`test_json_refuses_non_finite_values`. The pinned dependency preflight passed
+all 23 routes. The frozen `policy-v1.6.0` checker, Ruff, report indexes and a
+strict Sphinx HTML build passed.
+
+The exact development wheel `pyunitwizard-0.29.5+22.g0be3c75-py3-none-any.whl`
+has SHA-256
+`6d5cab0cf3b40650b673cd5a31c54e67ee6dd9b2a30f397471171dec3f1bedd3`. The
+first receiving probe ran from the parent of the sibling checkouts and failed
+while resolving SMonitor. The repeat ran from a clean directory and used the
+same wheel in a fresh virtual environment inheriting the development
+dependencies. It verified the installed import, matching version,
+`py.typed` and vocabulary resources. `pip check` passed, and the installed
+selection passed 179 tests with the intentional strict JSON skip.
+
+The site units ran serially with affinity to one CPU and the agreed
+`systemd` limits. The highest memory peak was 574.2 MiB with zero unit swap
+and 14 tasks. The work area reached 557 MiB before cleanup. All three units
+were collected and the turn was released at 22:47:25 CST, ahead of the
+23:15:40 stop time. The [validation receipt](../evidence/manual_validation_0be3c75_20261128.json)
+contains the exact commands, provider versions, selected skips, resource
+observations and JUnit/coverage hashes.
+
+## Proposed local Conda rehearsal
+
+Proposed identity for maintainer review: PyUnitWizard `0.29.6`, source
+`0be3c75ab2721847b0dce1b3ac13e0b2313b047e`, `linux-64`, build `py314_0`.
+Prepare the trial recipe beside the existing `build.sh` in an isolated
+checkout. Adapt the recipe's build and Python requirements as follows.
+
+| Item | Proposed rehearsal setting |
+| --- | --- |
+| Build | Platform-specific `py314_0` with selector `skip: true  # [not linux64 or py != 314]` |
+| Host and run Python | `python 3.14.*` in both sections |
+| Other dependencies and package checks | Use the existing recipe declarations, version freeze, import smoke and license payload checks |
+| Artifact delivery | Build with `--no-anaconda-upload` and install the exact digest from an isolated indexed local channel |
+
+The draft passed a Jinja/YAML comparison against the existing recipe for its
+Python constraints, build identity and other requirements. A Conda renderer
+still needs to apply the platform selector and the clean installation needs
+to verify the resulting subdirectory, run dependency, file digest, version
+and import provenance. The trial recipe text reviewed locally has SHA-256
+`cf7f7fc035039f3b75b5cdfd56bb68c0c4b64f90ba5f8d7748bbffceb5d3a477`.
+
+The admitted local-only artifact would be exercised in clean Python 3.14
+environments for the existing baseline, storage/dialects, OpenFF and
+prepared-attribution profiles. Include both the current unit-descriptor
+regression and the MolSysSketcher ionic receiver cases in the installed
+checks. Retain the resolved closure and exact artifact receipt for each
+completed profile. The trial identity and recipe require explicit maintainer
+review before the build. Public release and upload are governed by the
+[operator runbook](https://git.uibcdf.org/MolI/MolI-git/src/commit/0242e9ae57ccde4b685a4c17879a1d776fc5080a/runbooks/manual-conda-publication.md)
+and [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70).
+
 ## Pending validation
 
 - Hosted execution of the policy caller and the applicable component checks on
@@ -67,9 +148,9 @@ wall deadline for each full run. The run receipts confirmed process cleanup.
   one Linux interpreter and the profile-specific providers listed above.
 - Candidate-specific installed Conda profiles, including prepared attribution,
   and public build, release and publication gates. These require the respective
-  candidate and dependency closure. PyUnitWizard maintainers recover this
-  evidence once the approved GitHub-independent publication procedure and
-  MolSysSuite member instructions are available. [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70)
+  candidate and dependency closure. The local rehearsal starts after component
+  review of the proposed identity and recipe. Broader installed coverage has
+  its own platform and interpreter gates. [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70)
 
 ## Policy proposal for review
 

@@ -15,11 +15,12 @@ This directory contains operational guidance for maintaining and releasing PyUni
   hosted checks and the remaining source and installed matrices. Resume hosted
   checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)
   can run them against the integrated revision.
-- **Conda publication.** The latest public version recorded here is
-  [0.29.5](release_0.29.5_notes.md). The next publication awaits the approved
-  GitHub-independent procedure in [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70).
-  Resume candidate qualification once the platform decision and MolSysSuite
-  member instructions are available.
+- **Manual validation and Conda.** The November 28 interim local run passed the
+  Linux/Python 3.14 source profiles and the development wheel receiving checks.
+  The [local validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-11-28-cst)
+  also proposes a Linux/Python 3.14 Conda rehearsal for component review under
+  [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70). The public baseline is
+  [0.29.5](release_0.29.5_notes.md).
 - **Issue follow-up.** The [recovery table](ISSUE_TRACKING.md#partial-offline-recoveries)
   links the three shipped fixes and the TypeScript reader request. The
   [forallpeople](https://git.uibcdf.org/MolI/pyunitwizard/issues/1),

@@ -1,0 +1,406 @@
+{
+  "artifacts_sha256": {
+    "baseline-coverage.xml": "7e02ca3513f253880a20cb20e45d3440319e84cb7dc02b670789b066af2ff251",
+    "baseline-junit.xml": "971840e27120071d72c43d8d61bb8065c3c22f3245044a6ef6d1830821c12318",
+    "openff-coverage.xml": "9ddc9d3f3c383be51a417458c1cc849f6257d5ad6c7c0a9444b899c8b06f75c9",
+    "openff-junit.xml": "27fce27515b503a2cef1ac31e2375f8f9fccced942359545333bd6c8e75d5663",
+    "storage-coverage.xml": "924da948346aeec70d699b05033f754b29d1199cab247b6e82e2982a9ebbf065",
+    "storage-junit.xml": "20cd4162d5d2a2aa755503104adcb51aff90204bd087e784ac390ec92e0ab6f9",
+    "wheel-junit.xml": "8e533f09fdcfd364edfd523c98f746f550cd9849948b1f7cd9ffc721926c478d"
+  },
+  "checks": {
+    "checkout-pyunitwizard": 0,
+    "checkout-suite-dependency-tools": 0,
+    "checkout-suite-policy": 0,
+    "clone-pyunitwizard": 0,
+    "clone-suite-dependency-tools": 0,
+    "clone-suite-policy": 0,
+    "dependencies": 0,
+    "docs": 0,
+    "policy": 0,
+    "preflight-baseline": 0,
+    "preflight-openff": 0,
+    "preflight-storage": 0,
+    "reports": 0,
+    "ruff-format": 0,
+    "ruff-lint": 0,
+    "source-baseline": 0,
+    "source-openff": 0,
+    "source-storage": 0,
+    "wheel-build": 0,
+    "wheel-environment": 0,
+    "wheel-import": 1,
+    "wheel-install": 0
+  },
+  "development_environment": "MolI_dev@3.14",
+  "finished": "2026-11-29T04:45:34.687587+00:00",
+  "platform": "Linux x86_64",
+  "profiles": {
+    "baseline": {
+      "command": [
+        "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "--receptor=llm",
+        "-o",
+        "receptor_rerun_command=python -m pytest",
+        "-o",
+        "cache_dir=<scratch>/baseline-cache",
+        "--basetemp=<scratch>/baseline-pytest",
+        "--cov-config=.coveragerc",
+        "--cov=pyunitwizard",
+        "--cov-report=xml:<scratch>/baseline-coverage.xml",
+        "--junitxml=<scratch>/baseline-junit.xml",
+        "tests/"
+      ],
+      "errors": [],
+      "exit": 0,
+      "failures": [],
+      "line_coverage": 0.8322,
+      "passed": 1214,
+      "runtime": {
+        "origins": {
+          "astropy.units": "<scratch>/baseline/astropy/units/__init__.py",
+          "numpy": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/numpy/__init__.py",
+          "openmm": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/openmm/__init__.py",
+          "physipy": "<scratch>/baseline/physipy/__init__.py",
+          "pint": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/pint/__init__.py",
+          "quantities": "<scratch>/baseline/quantities/__init__.py",
+          "unyt": "<scratch>/baseline/unyt/__init__.py"
+        },
+        "versions": {
+          "ackredit": "0.12.2+6.g7b4814d",
+          "argdigest": "0.17.1+10.g39e10ff",
+          "astropy": "8.0.3",
+          "depdigest": "0.15.2+7.g60179c1",
+          "h5py": "3.16.0",
+          "numpy": "2.5.5",
+          "openmm": "8.6.1",
+          "physipy": "0.2.8",
+          "pint": "0.26.2",
+          "pytest": "9.2.0",
+          "pytest-receptor": "1.2.2",
+          "quantities": "0.17.0",
+          "smonitor": "0.23.0+7.g0319f65",
+          "unyt": "3.2.0"
+        }
+      },
+      "skips": [
+        {
+          "case": "::tests.dialects.test_cf",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.dialects.test_ucum",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.forms.test_api_openff_units",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_arrow",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_asdf",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_hdf5",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_zarr",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "tests.test_quantity_record::test_round_trip_is_exact[values1-nM-json]",
+          "reason": "strict JSON has no NaN; covered by test_json_refuses_non_finite_values"
+        },
+        {
+          "case": "tests.test_ragged_quantities::test_openff_object_rows_construct_and_convert",
+          "reason": "could not import 'openff.units': No module named 'openff'"
+        },
+        {
+          "case": "tests.test_record_extension_benchmark::test_measurement_comparison_preserves_input_and_records_raw_samples",
+          "reason": "could not import 'zarr': No module named 'zarr'"
+        },
+        {
+          "case": "tests.test_record_extensions_consumer::test_existing_molecular_coordinates_zarr_and_append",
+          "reason": "could not import 'zarr': No module named 'zarr'"
+        },
+        {
+          "case": "tests.test_record_extensions_consumer::test_existing_heterogeneous_activity_results",
+          "reason": "could not import 'pyarrow': No module named 'pyarrow'"
+        }
+      ]
+    },
+    "openff": {
+      "command": [
+        "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "--receptor=llm",
+        "-o",
+        "receptor_rerun_command=python -m pytest",
+        "-o",
+        "cache_dir=<scratch>/openff-cache",
+        "--basetemp=<scratch>/openff-pytest",
+        "--cov-config=.coveragerc",
+        "--cov=pyunitwizard",
+        "--cov-report=xml:<scratch>/openff-coverage.xml",
+        "--junitxml=<scratch>/openff-junit.xml",
+        "tests/"
+      ],
+      "errors": [],
+      "exit": 0,
+      "failures": [],
+      "line_coverage": 0.8479,
+      "passed": 1235,
+      "runtime": {
+        "origins": {
+          "astropy.units": "<scratch>/baseline/astropy/units/__init__.py",
+          "numpy": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/numpy/__init__.py",
+          "openff.units": "<scratch>/openff-conda/site-packages/openff/units/__init__.py",
+          "openmm": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/openmm/__init__.py",
+          "physipy": "<scratch>/baseline/physipy/__init__.py",
+          "pint": "<scratch>/openff/pint/__init__.py",
+          "quantities": "<scratch>/baseline/quantities/__init__.py",
+          "unyt": "<scratch>/baseline/unyt/__init__.py"
+        },
+        "versions": {
+          "ackredit": "0.12.2+6.g7b4814d",
+          "argdigest": "0.17.1+10.g39e10ff",
+          "astropy": "8.0.3",
+          "depdigest": "0.15.2+7.g60179c1",
+          "h5py": "3.16.0",
+          "numpy": "2.5.5",
+          "openff-units": "0.4.0",
+          "openff-utilities": "0.1.18",
+          "openmm": "8.6.1",
+          "physipy": "0.2.8",
+          "pint": "0.25.3",
+          "pytest": "9.2.0",
+          "pytest-receptor": "1.2.2",
+          "quantities": "0.17.0",
+          "smonitor": "0.23.0+7.g0319f65",
+          "unyt": "3.2.0"
+        }
+      },
+      "skips": [
+        {
+          "case": "::tests.dialects.test_cf",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.dialects.test_ucum",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_arrow",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_asdf",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_hdf5",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "::tests.storage.test_zarr",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "tests.test_quantity_record::test_round_trip_is_exact[values1-nM-json]",
+          "reason": "strict JSON has no NaN; covered by test_json_refuses_non_finite_values"
+        },
+        {
+          "case": "tests.test_record_extension_benchmark::test_measurement_comparison_preserves_input_and_records_raw_samples",
+          "reason": "could not import 'zarr': No module named 'zarr'"
+        },
+        {
+          "case": "tests.test_record_extensions_consumer::test_existing_molecular_coordinates_zarr_and_append",
+          "reason": "could not import 'zarr': No module named 'zarr'"
+        },
+        {
+          "case": "tests.test_record_extensions_consumer::test_existing_heterogeneous_activity_results",
+          "reason": "could not import 'pyarrow': No module named 'pyarrow'"
+        }
+      ]
+    },
+    "storage": {
+      "command": [
+        "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "--receptor=llm",
+        "-o",
+        "receptor_rerun_command=python -m pytest",
+        "-o",
+        "cache_dir=<scratch>/storage-cache",
+        "--basetemp=<scratch>/storage-pytest",
+        "--cov-config=.coveragerc",
+        "--cov=pyunitwizard",
+        "--cov-report=xml:<scratch>/storage-coverage.xml",
+        "--junitxml=<scratch>/storage-junit.xml",
+        "tests/"
+      ],
+      "errors": [],
+      "exit": 0,
+      "failures": [],
+      "line_coverage": 0.9178,
+      "passed": 1405,
+      "runtime": {
+        "origins": {
+          "asdf": "<scratch>/storage/asdf/__init__.py",
+          "asdf_astropy": "<scratch>/storage/asdf_astropy/__init__.py",
+          "astropy.units": "<scratch>/baseline/astropy/units/__init__.py",
+          "cf_units": "<scratch>/storage/cf_units/__init__.py",
+          "h5py": "<scratch>/storage/h5py/__init__.py",
+          "numpy": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/numpy/__init__.py",
+          "openmm": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/openmm/__init__.py",
+          "physipy": "<scratch>/baseline/physipy/__init__.py",
+          "pint": "/fast_data/home/diego/miniconda3/envs/MolI_dev@3.14/lib/python3.14/site-packages/pint/__init__.py",
+          "pyarrow": "<scratch>/storage/pyarrow/__init__.py",
+          "quantities": "<scratch>/baseline/quantities/__init__.py",
+          "ucumvert": "<scratch>/storage/ucumvert/__init__.py",
+          "unyt": "<scratch>/baseline/unyt/__init__.py",
+          "zarr": "<scratch>/storage/zarr/__init__.py"
+        },
+        "versions": {
+          "ackredit": "0.12.2+6.g7b4814d",
+          "argdigest": "0.17.1+10.g39e10ff",
+          "asdf": "6.0.0",
+          "asdf-astropy": "0.11.0",
+          "astropy": "8.0.3",
+          "cf-units": "3.3.1",
+          "depdigest": "0.15.2+7.g60179c1",
+          "h5py": "3.16.0",
+          "numpy": "2.5.5",
+          "openmm": "8.6.1",
+          "physipy": "0.2.8",
+          "pint": "0.26.2",
+          "pyarrow": "25.0.0",
+          "pytest": "9.2.0",
+          "pytest-receptor": "1.2.2",
+          "quantities": "0.17.0",
+          "smonitor": "0.23.0+7.g0319f65",
+          "ucumvert": "0.3.2",
+          "unyt": "3.2.0",
+          "zarr": "3.1.6"
+        }
+      },
+      "skips": [
+        {
+          "case": "::tests.forms.test_api_openff_units",
+          "reason": "collection skipped"
+        },
+        {
+          "case": "tests.test_quantity_record::test_round_trip_is_exact[values1-nM-json]",
+          "reason": "strict JSON has no NaN; covered by test_json_refuses_non_finite_values"
+        },
+        {
+          "case": "tests.test_ragged_quantities::test_openff_object_rows_construct_and_convert",
+          "reason": "could not import 'openff.units': No module named 'openff'"
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "openff-units": {
+      "sha256": "e97c98923c85855386d583997a598d91c6c7445e5dac6b3af826341188395538",
+      "version": "0.4.0"
+    },
+    "openff-utilities": {
+      "sha256": "341cbbc8684e99d9f7a3d9ae52c9d6fea8899fa36bb6f569747a8e0921a32262",
+      "version": "0.1.18"
+    }
+  },
+  "python": "3.14.10",
+  "resources": {
+    "affinity": [
+      0
+    ],
+    "cpu.stat": "usage_usec 262233817\nuser_usec 239372245\nsystem_usec 22861572\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 3212\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "602116096",
+    "memory.swap.peak": "0",
+    "pids.peak": "14"
+  },
+  "schema": "pyunitwizard.manual-validation@1",
+  "scope": "local Linux source and development wheel",
+  "source": "0be3c75ab2721847b0dce1b3ac13e0b2313b047e",
+  "started": "2026-11-29T04:40:06.837492+00:00",
+  "tool_pins": {
+    "dependency_routes": "20628bd5dba6d759669b0d444fe657eb1edad33f",
+    "policy_v1_6_0": "698fbdfd4b0a53b6b7cc49815e1102cd9c117749",
+    "receptor": "1.2.2"
+  },
+  "units": {
+    "staging": {
+      "cpu_s": 20.398,
+      "elapsed_s": 54.791,
+      "exit": 0,
+      "reported_peak_mib": 522.4
+    },
+    "validation": {
+      "cpu_s": 262.249,
+      "elapsed_s": 327.998,
+      "exit": 1,
+      "failure": "Initial wheel import from the sibling checkout parent failed to resolve SMonitor.",
+      "reported_peak_mib": 574.2
+    },
+    "wheel_receiving_repeat": {
+      "cpu_s": 16.885,
+      "elapsed_s": 19.213,
+      "exit": 0,
+      "reported_peak_mib": 198.9
+    }
+  },
+  "wheel": {
+    "filename": "pyunitwizard-0.29.5+22.g0be3c75-py3-none-any.whl",
+    "receiving_repeat": {
+      "checks": {
+        "import": 0,
+        "pip-check": 0,
+        "tests": 0
+      },
+      "command": [
+        "<scratch>/wheel-venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "--receptor=llm",
+        "-o",
+        "receptor_rerun_command=python -m pytest",
+        "--junitxml=<scratch>/wheel-junit.xml",
+        "--basetemp=<scratch>/wheel-pytest",
+        "tests/"
+      ],
+      "failed": [],
+      "filename": "pyunitwizard-0.29.5+22.g0be3c75-py3-none-any.whl",
+      "finished": "2026-11-29T04:46:35.335706+00:00",
+      "origin": "<scratch>/wheel-venv/lib/python3.14/site-packages/pyunitwizard/__init__.py",
+      "passed": 179,
+      "scope": "same development wheel, clean receiving directory",
+      "sha256": "6d5cab0cf3b40650b673cd5a31c54e67ee6dd9b2a30f397471171dec3f1bedd3",
+      "skipped": [
+        "test_round_trip_is_exact[values1-nM-json]"
+      ],
+      "version": "0.29.5+22.g0be3c75"
+    },
+    "sha256": "6d5cab0cf3b40650b673cd5a31c54e67ee6dd9b2a30f397471171dec3f1bedd3"
+  },
+  "window": {
+    "all_transient_units_collected": true,
+    "authorized_start": "2026-11-28T22:35:40-06:00",
+    "authorized_stop": "2026-11-28T23:15:40-06:00",
+    "released": "2026-11-28T22:47:25-06:00",
+    "scratch_before_cleanup_mib": 557
+  }
+}
