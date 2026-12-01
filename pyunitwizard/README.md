@@ -22,6 +22,12 @@ unset until a parser-capable backend is loaded; loading OpenMM or another
 non-parser backend first must not prevent a later Pint request from parsing
 strings. Explicit parser choices remain unchanged by subsequent backend loads.
 
+When a requested optional backend such as OpenMM or Astropy is missing,
+the dependency check emits the DepDigest diagnostic `DEP-ERR-MISS-001` with
+installation commands before raising `ModuleNotFoundError`. The event identifies
+the dependency and `pyunitwizard.configure.load_library`. OpenFF has a separate
+compatibility check with its pinned Conda installation route.
+
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables
 only these native units during parsing and restores Astropy's registry after

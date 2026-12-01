@@ -180,6 +180,8 @@ def load_library(library_names: Union[str, List[str], tuple[str, ...]]) -> None:
     ------
     TypeError
         If `library_names` is not a string or a list/tuple of strings.
+    ModuleNotFoundError
+        If a requested backend is unavailable.
     """
     if not is_list_or_tuple(library_names):
         if isinstance(library_names, str):
@@ -199,9 +201,19 @@ def load_library(library_names: Union[str, List[str], tuple[str, ...]]) -> None:
 
             require_openff()
         if library not in kernel.loaded_libraries:
-            from depdigest import is_installed
+            from depdigest import check_dependency, is_installed
 
-            if not is_installed(library):
+            from pyunitwizard._depdigest import LIBRARIES
+
+            if library in LIBRARIES:
+                check_dependency(
+                    library,
+                    pypi_name=LIBRARIES[library]["pypi"],
+                    caller="pyunitwizard.configure.load_library",
+                    exception_class=ModuleNotFoundError,
+                )
+            elif not is_installed(library):
+                # Preserve legacy errors for non-backend forms such as "record".
                 raise ModuleNotFoundError(
                     f"The library '{library}' is required as a backend for PyUnitWizard but it is not installed. "
                     f"Please install it using your package manager (pip or conda)."
