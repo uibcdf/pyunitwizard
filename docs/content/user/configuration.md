@@ -77,8 +77,24 @@ puw.configure.add_standard_units(["angstrom"])         # replace one dimensional
 ```
 
 Both functions accept strings, lists, or tuples. An unsupported container type
-raises `ValueError` before changing the active units, provenance, or cached
-matrices. Unit strings are still parsed and checked by PyUnitWizard.
+raises `ValueError`. PyUnitWizard parses every entry and prepares the conversion
+matrices before replacing the active standards. If a unit is invalid, the
+previous standards, provenance and cached conversions remain available.
+
+When several standards share a physical dimension, the first declaration
+selects its direct output unit. Derived units can use independent combinations
+of standards. For example, multiplying a density by a volume gives a mass.
+With Pint, both orders below yield one kilogram.
+
+```python
+for units in (["m", "kg/m**3", "J"], ["m", "J", "kg/m**3"]):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=units):
+        mass = puw.standardize(puw.quantity(1000.0, "g"))
+        assert mass == puw.quantity(1.0, "kg")
+```
+
+Metres and joules alone cannot express a mass. PyUnitWizard raises
+`NoStandardsError` when it cannot derive the requested unit.
 
 Temporarily, restoring the previous policy on exit:
 

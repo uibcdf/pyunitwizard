@@ -35,6 +35,10 @@ shortcut remains available for quantities from the configured registry.
 Treat caller-provided dimensionality mappings as read-only, including on
 failed validation and on cache hits.
 
+Build the standard-unit tables and matrices before replacing the active
+policy. Reuse the parsed units and supplement the fundamental standards with
+independent combinations. Keep first-declared precedence for direct matches.
+
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables
 only these native units during parsing and restores Astropy's registry after

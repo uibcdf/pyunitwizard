@@ -169,6 +169,31 @@ def test_invalid_standard_container_preserves_active_policy(operation):
         puw.configure.reset()
 
 
+@pytest.mark.parametrize("operation", ["set_standard_units", "add_standard_units"])
+@pytest.mark.parametrize("units", [["no_such_unit_xyz", "m"], ["m", "no_such_unit_xyz"]])
+@pytest.mark.parametrize("warm", [False, True])
+def test_invalid_standard_entry_preserves_active_policy(operation, units, warm):
+    from pint.errors import UndefinedUnitError
+
+    with puw.context(default_form="pint", default_parser="pint"):
+        puw.configure.set_standard_units(["nm", "ps"], provenance="initial")
+        distance = puw.quantity(10, "angstrom")
+        velocity = puw.quantity(10, "m/s")
+        if warm:
+            puw.standardize(distance)
+            puw.standardize(velocity)
+        before = puw.configure.report()
+        cache = puw.kernel.standard_units_by_dimensionality_cache
+        matrix = puw.kernel.tentative_base_standards_matrix
+        with pytest.raises(UndefinedUnitError):
+            getattr(puw.configure, operation)(units, provenance="invalid")
+        assert puw.configure.report() == before
+        assert puw.kernel.standard_units_by_dimensionality_cache is cache
+        assert puw.kernel.tentative_base_standards_matrix is matrix
+        assert puw.standardize(distance).units == puw.unit("nm")
+        assert puw.standardize(velocity).units == puw.unit("nm/ps")
+
+
 def test_set_standard_units_tie_candidate_path_with_combination_units():
     puw.configure.reset()
     puw.configure.load_library(["pint"])
