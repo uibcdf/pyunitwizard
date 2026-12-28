@@ -355,6 +355,25 @@ def _length_exponent(unit: pint.Unit) -> int | None:
     return exponent if ureg._units.get(name) == definition else None
 
 
+def _integer_length_values(values: np.ndarray) -> np.ndarray | None:
+    """Return a private binary64 buffer only if all integers survive conversion."""
+    result = values.astype(np.float64)
+    if not values.size or values.dtype.itemsize <= 4:
+        return result
+
+    # All integers through 2**53 are exact. Inspect the original extrema so
+    # rounding 2**53 + 1 down to 2**53 cannot hide an unsafe input.
+    largest = int(values.max())
+    if largest <= 2**53 and (values.dtype.kind == "u" or int(values.min()) >= -(2**53)):
+        return result
+
+    # The largest signed or unsigned integer can round *past* the dtype
+    # limit. Reject it before casting the remaining large values back.
+    if int(float(largest)) != largest or not np.array_equal(result.astype(values.dtype), values):
+        return None
+    return result
+
+
 def _convert_exact_length(quantity: pint.Quantity, target: str | pint.Unit) -> pint.Quantity | None:
     """Scale verified lengths once in binary64, preserving native fallback cases."""
     if type(quantity) is not Q_ or ureg._active_ctx or ureg._units.get("meter") is not _METER_DEFINITION:
@@ -367,8 +386,18 @@ def _convert_exact_length(quantity: pint.Quantity, target: str | pint.Unit) -> p
     if target_exponent is None or target_exponent == source_exponent:
         return None
 
+    exponent = source_exponent - target_exponent
     value = quantity.magnitude
     if type(value) is np.ndarray:
+        if value.dtype.kind in "iu":
+            scaled = _integer_length_values(value)
+            if scaled is None:
+                return None
+            if exponent > 0:
+                scaled *= 10**exponent
+            else:
+                scaled /= 10**-exponent
+            return Q_(scaled, target_unit)
         if value.dtype.type is not np.float64:
             return None
     elif type(value) is int or isinstance(value, np.integer):
@@ -382,7 +411,6 @@ def _convert_exact_length(quantity: pint.Quantity, target: str | pint.Unit) -> p
     elif type(value) not in (float, np.float64):
         return None
 
-    exponent = source_exponent - target_exponent
     # Divide by an exact integer instead of multiplying by a rounded reciprocal.
     scaled = value * 10**exponent if exponent > 0 else value / 10**-exponent
     return Q_(scaled, target_unit)

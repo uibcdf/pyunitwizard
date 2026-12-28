@@ -130,8 +130,9 @@ def convert(
     -----
     Conversions within PyUnitWizard's Pint registry between verified standard
     nanometer, angstrom and picometer units round once for binary64 magnitudes.
-    This applies to float64 arrays and to integer scalars exactly representable
-    in binary64. Other conversions use the selected backend's arithmetic.
+    This includes float64 arrays and integer scalars or arrays whose values
+    are all exactly representable in binary64. A single unsafe integer keeps
+    the entire array on the backend's native conversion path.
 
     Examples
     --------

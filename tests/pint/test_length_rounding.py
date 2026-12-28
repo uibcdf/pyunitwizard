@@ -51,6 +51,54 @@ def test_pint_integer_cutoffs_in_quantities_and_strings(value, unit):
         assert puw.convert(f"{value} {unit}", to_unit="nm", to_form="pint").magnitude == 0.5
 
 
+@pytest.mark.parametrize("dtype", [np.int16, np.int32, np.int64, np.uint64])
+@pytest.mark.parametrize(("source", "target"), product(_SCALE, repeat=2))
+def test_integer_length_arrays_round_once(dtype, source, target):
+    values = np.array([[249, 250, 251], [499, 500, 501]], dtype=dtype).T
+    values.flags.writeable = False
+    original = values.tobytes()
+    expected = np.array([float(int(x) * _SCALE[source] / _SCALE[target]) for x in values.flat]).reshape(values.shape)
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["pm", "fs"]):
+        before = puw.configure.report()
+        quantity = puw.quantity(values, source)
+        for result in (
+            puw.get_value(quantity, to_unit=target),
+            puw.convert(quantity, to_unit=puw.unit(target)).magnitude,
+        ):
+            np.testing.assert_array_equal(result, expected)
+            if source != target:
+                assert result.dtype == np.float64
+        assert quantity.magnitude.tobytes() == original
+        assert puw.configure.report() == before
+
+
+@pytest.mark.parametrize("units", [["nm", "ps"], ["pm", "fs"]])
+def test_strict_boundary_is_independent_of_input_container(units):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=units):
+        for values in (250, [250], np.array(250), np.array([250.0])):
+            result = puw.get_value(puw.quantity(values, "pm"), to_unit="nm")
+            assert np.shape(result) == np.shape(values)
+            assert np.asarray(result).item() == 0.25
+        empty = puw.quantity(np.empty((0, 3), dtype=np.int64), "pm")
+        assert puw.get_value(empty, to_unit="nm").shape == (0, 3)
+
+
+@pytest.mark.parametrize("dtype", [np.int64, np.uint64])
+def test_large_integer_arrays_require_exact_binary64_values(dtype):
+    with puw.context(default_form="pint", default_parser="pint"), np.errstate(invalid="raise"):
+        edge = -(2**63) if dtype == np.int64 else 2**63
+        exact = np.array([250, 2**53 + 2, edge], dtype=dtype)
+        expected = [float(Fraction(int(x), 1000)) for x in exact]
+        np.testing.assert_array_equal(puw.get_value(puw.quantity(exact, "pm"), to_unit="nm"), expected)
+
+        for unsafe in (2**53 + 1, np.iinfo(dtype).max):
+            values = np.array([250, unsafe, edge], dtype=dtype)
+            quantity = puw.quantity(values, "pm")
+            native = quantity.to("nm").magnitude
+            np.testing.assert_array_equal(puw.convert(quantity, to_unit="nm").magnitude, native)
+            np.testing.assert_array_equal(puw.get_value(quantity, to_unit="nm"), native)
+
+
 def test_pint_length_rounding_at_float64_range_edges():
     tiny = np.nextafter(0.0, 1.0)
     values = np.array([-0.0, -tiny, tiny, np.finfo(np.float64).tiny])

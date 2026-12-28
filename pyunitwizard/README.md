@@ -149,7 +149,8 @@ PyUnitWizard-created Pint quantities after conversion.
 For verified nm, angstrom and pm definitions in the managed Pint registry,
 `convert()` and `get_value(..., to_unit=...)` scale the original binary64
 magnitude in one operation. This includes float64 arrays and exactly
-representable integer scalars. Registry identity is checked before foreign
+representable integer scalars and arrays. If any integer is inexact in
+binary64, the entire array uses Pint's arithmetic. Registry identity is checked before foreign
 quantities are normalized. An active Pint context uses native conversion so
 its scale overrides apply.
 
