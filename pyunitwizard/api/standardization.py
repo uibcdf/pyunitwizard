@@ -16,6 +16,7 @@ from ..forms import dict_is_unit
 from .comparison import are_compatible
 from .conversion import convert
 from .introspection import (
+    _has_foreign_registry,
     _target_unit_from_string,
     get_dimensionality,
     get_form,
@@ -41,7 +42,9 @@ def _matching_configured_standard(
     if form_in != resolved_form:
         return None
 
-    if not kernel.canonical_standards:
+    # A string alias may have another meaning in the source registry. Foreign
+    # inputs must go through dimensional validation and registry conversion.
+    if not kernel.canonical_standards or _has_foreign_registry(quantity_or_unit, form_in):
         return None
 
     # The source unit is the same for every candidate, so it is extracted once

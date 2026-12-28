@@ -28,6 +28,11 @@ installation commands before raising `ModuleNotFoundError`. The event identifies
 the dependency and `pyunitwizard.configure.load_library`. OpenFF has a separate
 compatibility check with its pinned Conda installation route.
 
+Cache dimensionality for managed Pint and OpenFF registries only. Foreign
+registries can reuse symbols with different meanings. Inspect their dimensions
+in place and use the regular conversion path for standardization. The canonical
+shortcut remains available for quantities from the configured registry.
+
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables
 only these native units during parsing and restores Astropy's registry after
