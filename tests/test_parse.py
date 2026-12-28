@@ -23,6 +23,24 @@ def test_parse_with_pint_scalar():
     assert str(quantity.units) == "meter"
 
 
+@pytest.mark.parametrize(
+    ("value", "unit", "delta", "difference"),
+    [(25, "celsius", "delta_degC", 25), (77, "fahrenheit", "delta_degF", 77 * 5 / 9)],
+)
+def test_pint_absolute_temperatures_use_separate_value_and_unit(value, unit, delta, difference):
+    from pint.errors import OffsetUnitCalculusError
+
+    with puw.context(default_form="pint", default_parser="pint"):
+        absolute = puw.quantity(value, unit)
+        assert puw.get_value(absolute, to_unit="kelvin") == pytest.approx(298.15)
+        assert puw.get_value(puw.quantity(value, delta), to_unit="kelvin") == pytest.approx(difference)
+        assert puw.get_value("298 K", to_unit="kelvin") == 298
+        expression = f"{value} {unit}"
+        assert not puw.is_quantity(expression)
+        with pytest.raises(OffsetUnitCalculusError):
+            puw.get_value(expression, to_unit="kelvin")
+
+
 def test_parse_with_pint_array():
 
     quantity = _parse_with_pint("[2] mole")

@@ -36,7 +36,9 @@ puw.configure.report()
 
 `puw.configure.load_library()` keeps the first loaded backend as the default
 form. It selects a default parser only from backends that support string
-parsing, currently Pint and Astropy. Loading OpenMM, unyt, physipy, or quantities
+parsing, currently Pint, Astropy and [optional OpenFF Units](openff.md).
+For example, loading `openff.units` first lets `puw.quantity("2 nanometer")`
+use OpenFF's registry directly. Loading OpenMM, unyt, physipy, or quantities
 alone leaves the default parser unset; loading a parser-capable backend later
 fills it without changing the default form.
 
@@ -66,6 +68,26 @@ For example, after loading `["astropy.units", "pint"]`,
 `puw.quantity(3.5, "angstrom", form="pint")` works without changing the parser
 policy. The Astropy-to-Pint bridge maps Astropy's canonical `Angstrom` unit to
 Pint's `angstrom` spelling.
+
+## Absolute temperatures and differences
+
+With Pint, pass the numeric value and unit separately for an absolute
+temperature in Celsius or Fahrenheit. Pint reads `"25 celsius"` as a
+multiplication involving an offset unit. In that case `is_quantity()`
+returns `False` and conversion raises `OffsetUnitCalculusError`.
+For a temperature difference, choose a delta unit explicitly.
+
+```python
+with puw.context(default_form="pint", default_parser="pint"):
+    sample = puw.quantity(25, "celsius")       # Also 77 degrees Fahrenheit
+    change = puw.quantity(25, "delta_degC")
+    puw.get_value(sample, to_unit="kelvin")   # 298.15
+    puw.get_value(change, to_unit="kelvin")   # 25
+    puw.get_value("298 K", to_unit="kelvin")  # 298
+```
+
+For Fahrenheit, use `fahrenheit` for a temperature and `delta_degF` for
+a difference. The application decides which meaning the measurement has.
 
 ## Changing the policy
 

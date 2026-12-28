@@ -21,6 +21,9 @@ The default form follows the first backend request. The default parser stays
 unset until a parser-capable backend is loaded; loading OpenMM or another
 non-parser backend first must not prevent a later Pint request from parsing
 strings. Explicit parser choices remain unchanged by subsequent backend loads.
+Pint, Astropy and optional OpenFF Units can supply the default parser.
+With Pint, construct absolute Celsius and Fahrenheit temperatures from
+separate values and units. Keep delta units explicit for differences.
 
 When a requested optional backend such as OpenMM or Astropy is missing,
 the dependency check emits the DepDigest diagnostic `DEP-ERR-MISS-001` with

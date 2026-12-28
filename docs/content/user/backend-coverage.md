@@ -9,6 +9,8 @@ When evaluating or operating an integration, it helps to think in two layers:
 
 In practical terms:
 - Pint is often the easiest baseline for deterministic parser/form behavior.
+  For [absolute Celsius and Fahrenheit temperatures](configuration.md#absolute-temperatures-and-differences),
+  pass the value and unit separately.
 - For standard nm, angstrom and pm in PyUnitWizard's Pint registry,
   `convert()` and `get_value(..., to_unit=...)` scale binary64 magnitudes with
   one rounding. For example, `puw.get_value(puw.quantity(5, 'angstrom',
