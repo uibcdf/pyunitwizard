@@ -7,6 +7,7 @@ from typing import Dict
 import numpy as np
 from smonitor import signal
 
+from .. import kernel
 from .._private.quantity_or_unit import QuantityLike, QuantityOrUnit
 from ..forms import dict_compatibility
 from .introspection import (
@@ -16,6 +17,8 @@ from .introspection import (
     is_quantity,
     is_unit,
 )
+
+_ZERO_EXPONENTS = dict.fromkeys(kernel.order_fundamental_units, 0)
 
 
 @signal(tags=["comparison"])
@@ -237,13 +240,8 @@ def _compatible_dimensionalities(dim1: Dict[str, int], dim2: Dict[str, int]) -> 
 
     """
 
-    for dim in ["[L]", "[M]", "[T]", "[K]", "[mol]", "[A]", "[Cd]"]:
-        if dim not in dim1:
-            dim1[dim] = 0
-        if dim not in dim2:
-            dim2[dim] = 0
-
-    return dim1 == dim2
+    # Only known dimensions default to zero. Keep unknown keys significant.
+    return dim1 == dim2 or {**_ZERO_EXPONENTS, **dim1} == {**_ZERO_EXPONENTS, **dim2}
 
 
 __all__ = [

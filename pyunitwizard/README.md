@@ -32,6 +32,8 @@ Cache dimensionality for managed Pint and OpenFF registries only. Foreign
 registries can reuse symbols with different meanings. Inspect their dimensions
 in place and use the regular conversion path for standardization. The canonical
 shortcut remains available for quantities from the configured registry.
+Treat caller-provided dimensionality mappings as read-only, including on
+failed validation and on cache hits.
 
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables

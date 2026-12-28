@@ -168,9 +168,7 @@ def ensure_quantity(
         standard_match = _matching_configured_standard(value)
         if standard_match is not None:
             _, standard_dimensionality = standard_match
-            if dimensionality is None or _compatible_dimensionalities(
-                dict(standard_dimensionality), dict(dimensionality)
-            ):
+            if dimensionality is None or _compatible_dimensionalities(standard_dimensionality, dimensionality):
                 return value
 
     if dimensionality is not None and not check(value, dimensionality=dimensionality):
