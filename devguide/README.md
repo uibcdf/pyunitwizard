@@ -5,24 +5,25 @@ GitHub issue mappings and recovery status.
 
 This directory contains operational guidance for maintaining and releasing PyUnitWizard.
 
-## Current checkpoint (2026-11-24)
+## Current checkpoint (2026-12-28)
 
-- **Source and tests.** Internal work resumes from `main` on
-  [Forgejo](https://git.uibcdf.org/MolI/pyunitwizard/src/branch/main).
-  The [local validation record](pending_proposals/local_ci_policy_receiving.md)
-  identifies the exact tested source, Linux/Python 3.14 profiles and results.
+- **Unit integrity.** The [open defects](pending_bugs/README.md) cover registry
+  isolation, aliases, dimension queries and standard-unit configuration.
+  The [integer length proposal](pending_proposals/integer_length_rounding.md)
+  covers strict cutoffs. The [roadmap](roadmap.md) identifies the receiving
+  checks and the remaining decisions before 1.0.
+- **Source and tests.** The [December validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
+  covers the tested branch, wheel and [conversion timings](pending_proposals/local_ci_policy_receiving.md#conversion-timings).
   [PyUnitWizard #5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) tracks
   hosted checks and the remaining source and installed matrices. Resume hosted
   checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)
   can run them against the integrated revision.
-- **Manual validation and Conda.** The November 28 interim local run passed the
-  Linux/Python 3.14 source profiles and the development wheel receiving checks.
-  The [local validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-11-28-cst)
-  also proposes a Linux/Python 3.14 Conda rehearsal for component review under
-  [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70). The public baseline is
-  [0.29.5](release_0.29.5_notes.md).
+- **Distribution.** [0.29.5](release_0.29.5_notes.md) remains the public
+  baseline. The `0.29.6` tag identifies an internal development snapshot.
+  The [proposed local Conda rehearsal](pending_proposals/local_ci_policy_receiving.md#proposed-local-conda-rehearsal)
+  awaits component review under [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70).
 - **Issue follow-up.** The [recovery table](ISSUE_TRACKING.md#partial-offline-recoveries)
-  links the three shipped fixes and the TypeScript reader request. The
+  links three fixes in source and the TypeScript reader request. The
   [forallpeople](https://git.uibcdf.org/MolI/pyunitwizard/issues/1),
   [Pydantic](https://git.uibcdf.org/MolI/pyunitwizard/issues/2) and
   [live native form](https://git.uibcdf.org/MolI/pyunitwizard/issues/3)

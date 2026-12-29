@@ -4,11 +4,11 @@ Use this checklist as a hard release gate. All items must be complete before cre
 
 ## Evidence index
 
-Current published checkpoint: `0.29.0` (2026-10-23). Its source/installed/public
-receipts are in `completed_proposals/release_0.29.0.md` and
-`evidence/release_0.29.0_2026-10-23.json`; current floors are in
-`compatibility_matrix.md`. These establish that release's scope and do not
-qualify a future 1.0 candidate or admit provisional contracts.
+The latest [public checkpoint](completed_proposals/release_0.29.5.md) is
+`0.29.5`. Use the [compatibility matrix](compatibility_matrix.md) for current
+floors. The internal `0.29.6` snapshot and [Linux development checks](pending_proposals/local_ci_policy_receiving.md)
+have separate evidence. Collect fresh results for the exact 1.0 candidate
+and record explicit decisions for provisional contracts.
 
 Retain these historical RC records and maintained contracts as context while
 collecting fresh candidate evidence for each section:
@@ -22,13 +22,13 @@ collecting fresh candidate evidence for each section:
 
 ## Standard commands for verification
 
-- Local full suite:
-  - `pytest --receptor=ci -q tests`
-- Docs build:
-  - `make -C docs html`
-- RC release gates (GitHub):
+- Run the local full suite during the [coordinated Linux turn](pending_proposals/local_ci_policy_receiving.md#interim-operating-route).
+  - `python -B -m pytest --receptor=llm tests/`
+- Build the documentation with warnings treated as errors.
+  - `make -C docs html SPHINXBUILD="python -B -m sphinx -W --keep-going"`
+- Retain the hosted release gates for the candidate.
   - `.github/workflows/release_gates.yaml` via `workflow_dispatch`
-- Matrix continuity (GitHub):
+- Verify the hosted platform matrix when available.
   - `.github/workflows/CI_full_matrix.yaml` via `workflow_dispatch` or weekly schedule.
 
 ## 1. Quality gates

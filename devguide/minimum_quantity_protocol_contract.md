@@ -46,6 +46,22 @@ A quantity handled by PyUnitWizard must support, through public API:
 - `to_unit` accepts canonical unit strings (for example, `"meter"`) even when
   the active parser requires quantity-like strings internally.
 
+5. Dimension checks and policy changes
+- Read caller-supplied dimension mappings without adding default exponents.
+- Inspect foreign Pint quantities in their source registry. A spelling shared
+  by two registries cannot by itself establish dimensional compatibility.
+- Preserve the active standards if a replacement contains an invalid unit.
+  For a direct match, the first declared standard of that dimension wins.
+
+## Managed Pint length conversions
+
+With the verified nanometer, angstrom and picometer definitions, binary64
+arrays and exactly representable integer arrays use a single scaling step.
+For example, 250 pm converts to 0.25 nm. If any integer would lose precision
+in binary64, the whole array uses Pint's native path. Active Pint contexts
+and foreign registries are outside this numerical guarantee. The caller
+chooses the comparison operator.
+
 ## Out of scope for this minimum contract
 
 - Full parity of semantics across all backend-native edge cases.
@@ -62,3 +78,5 @@ Those belong to separate contracts and extension guides.
 - Current contract evidence module:
   - `tests/test_minimum_quantity_protocol_contract.py`
   - `tests/test_conversion_branches.py` (unit-string conversion regression path)
+  - `tests/pint/test_foreign_registry.py` and `tests/pint/test_length_rounding.py`
+  - `tests/test_ensure_quantity.py`, `tests/test_configure.py` and `tests/test_standardize.py`
