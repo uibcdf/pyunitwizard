@@ -1,7 +1,5 @@
 from typing import Any, Dict, Union
 
-import numpy as np
-
 from pyunitwizard._private.exceptions import LibraryNotFoundError, LibraryWithoutParserError
 from pyunitwizard._private.quantity_or_unit import ArrayLike
 
@@ -20,25 +18,18 @@ def _is_quantity_obj(obj: Any) -> bool:
     return isinstance(obj, QuantitiesQuantity)
 
 
-def _is_scalar_magnitude_one(obj: QuantitiesQuantity) -> bool:
-    mag = np.asarray(obj.magnitude)
-    return mag.shape in [(), (1,)] and float(mag) == 1.0
-
-
 def is_form(quantity_or_unit: Any) -> bool:
-    return is_quantity(quantity_or_unit) or is_unit(quantity_or_unit)
+    return _is_quantity_obj(quantity_or_unit)
 
 
 def is_unit(quantity_or_unit: Any) -> bool:
-    if isinstance(quantity_or_unit, UnitQuantity):
-        return True
-    if _is_quantity_obj(quantity_or_unit):
-        return _is_scalar_magnitude_one(quantity_or_unit)
-    return False
+    return isinstance(quantity_or_unit, UnitQuantity) or (
+        _is_quantity_obj(quantity_or_unit) and getattr(quantity_or_unit, "_pyunitwizard_unit", False)
+    )
 
 
 def is_quantity(quantity_or_unit: Any) -> bool:
-    return _is_quantity_obj(quantity_or_unit)
+    return _is_quantity_obj(quantity_or_unit) and not is_unit(quantity_or_unit)
 
 
 def dimensionality(quantity_or_unit: QuantitiesQuantity) -> Dict[str, int]:
@@ -67,7 +58,11 @@ def get_value(quantity: QuantitiesQuantity) -> Union[int, float, ArrayLike]:
 def get_unit(quantity: QuantitiesQuantity) -> QuantitiesQuantity:
     if is_unit(quantity):
         return quantity
-    return quantity.units
+    # quantities represents compound units and measurements of one with the
+    # same type. Mark only the fresh unit returned by this explicit extraction.
+    unit = quantity.units
+    unit._pyunitwizard_unit = True
+    return unit
 
 
 def change_value(quantity: QuantitiesQuantity, value: Union[int, float, ArrayLike]) -> QuantitiesQuantity:
@@ -77,16 +72,11 @@ def change_value(quantity: QuantitiesQuantity, value: Union[int, float, ArrayLik
 def convert(quantity_or_unit: QuantitiesQuantity, unit: Union[str, QuantitiesQuantity]) -> QuantitiesQuantity:
     from .api_pint import convert as pint_convert
 
-    if is_unit(quantity_or_unit):
-        # Use a non-unit magnitude to avoid re-entering this branch recursively.
-        source_quantity = make_quantity(2.0, quantity_or_unit)
-        converted = convert(source_quantity, unit)
-        return get_unit(converted)
-
     pint_quantity = quantity_to_pint(quantity_or_unit)
     pint_target = unit_to_pint(unit) if not isinstance(unit, str) else unit
     pint_converted = pint_convert(pint_quantity, pint_target)
-    return quantity_to_quantities(pint_converted)
+    converted = quantity_to_quantities(pint_converted)
+    return get_unit(converted) if is_unit(quantity_or_unit) else converted
 
 
 def string_to_quantity(string: str):

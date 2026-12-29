@@ -58,6 +58,10 @@ The Physipy bridge reads Pint factors and preserves the corresponding SI
 scales, including angstrom and litre. It uses the Pint parser for strings
 and translates roots using symbolic powers.
 
+The quantities adapter recognizes native `UnitQuantity` objects and units
+explicitly obtained through PyUnitWizard. A magnitude of one is a measurement
+even for a one-element vector.
+
 Cache the selected standard independently of the requested output form.
 For a direct compound match, `get_standard_units()` retains the declaration
 when the form is omitted. With an explicit backend, both `get_standard_units()`

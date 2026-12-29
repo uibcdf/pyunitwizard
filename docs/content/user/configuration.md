@@ -71,6 +71,11 @@ back = puw.convert(distance, to_form="pint", to_unit="angstrom")
 assert abs(back.magnitude - 2.0) < 1e-12
 ```
 
+In the quantities backend, a measurement such as `1.0 * pq.m` keeps its
+value and shape. Use `puw.unit("m/s", form="quantities", parser="pint")`
+for a bare compound unit. The native expression `pq.m / pq.s` produces
+the same type of object as a measurement of one metre per second.
+
 Unit construction and `puw.convert(..., to_type="unit")` accept bare unit names
 with the Astropy parser, even though Astropy's quantity parser requires a numeric
 prefix. PyUnitWizard uses the same unit-string resolution as conversion targets.
