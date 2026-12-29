@@ -108,19 +108,9 @@ def _select_standard(exponents: tuple[float, ...], quantity_or_unit: Optional[Qu
         if np.allclose(solution, vector):
             return name
 
-    # The prepared basis includes every fundamental row. Prefer fundamental
-    # units for a compound result when they form a smaller, sufficient system.
+    # The prepared rows are independent. A solution using only fundamental
+    # units has zero coefficients on the additional rows.
     basis = kernel.tentative_base_standards
-    if dimensions > 1 and fundamental and len(fundamental) < len(basis):
-        result = _standard_units_lstsq(
-            solution,
-            fundamental,
-            kernel.dimensional_fundamental_standards_matrix,
-            kernel.dimensional_fundamental_standards_units,
-        )
-        if result is not None:
-            return result
-
     if basis:
         result = _standard_units_lstsq(
             solution,

@@ -104,8 +104,20 @@ matrices before replacing the active standards. If a unit is invalid, the
 previous standards, provenance and cached conversions remain available.
 
 When several standards share a physical dimension, the first declaration
-selects its direct output unit. Derived units can use independent combinations
-of standards. For example, multiplying a density by a volume gives a mass.
+selects its output unit. When deriving speed, PyUnitWizard uses a length
+standard in preference to an area or volume. An explicit area or volume
+standard still applies when you request that quantity directly.
+
+```python
+with puw.context(default_form="pint", default_parser="pint",
+                 standard_units=["cm**2", "nm", "angstrom", "pm", "ps"]):
+    speed = puw.standardize(puw.quantity(10.0, "angstrom/ps"))
+    assert speed.units == puw.unit("nm/ps")
+    assert puw.get_standard_units(puw.unit("m**2")) == puw.unit("cm**2")
+```
+
+Derived units can also use independent combinations of standards.
+For example, multiplying a density by a volume gives a mass.
 With Pint, both orders below yield one kilogram.
 
 ```python

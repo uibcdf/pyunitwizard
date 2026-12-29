@@ -320,7 +320,9 @@ def set_standard_units(
     Parameters
     ----------
     standard_units : str or list/tuple of str
-        Standard unit names used as normalization references.
+        Standard unit names used as normalization references. The first
+        declaration wins for equal dimensions. Derived units prefer a
+        first-power standard for each axis, such as length over area.
     provenance : str, optional
         Who is setting this policy, recorded so that :func:`report` can answer
         "why are my results in these units?". Libraries should pass their own
@@ -352,6 +354,7 @@ def set_standard_units(
     standards = {}
     resolved = {}
     fundamental = {}
+    representatives = {}
     combinations = {}
     adimensional = {}
     canonical = []
@@ -364,11 +367,17 @@ def set_standard_units(
         standards[name] = dim
         key = tuple(dim[axis] for axis in kernel.order_fundamental_units)
         vector = np.array(key, dtype=float)
-        dimensions = np.count_nonzero(~np.isclose(vector, 0.0))
-        if dimensions == 0:
+        axes = [i for i, exponent in enumerate(key) if abs(exponent) > 1e-08]
+        if not axes:
             adimensional[name] = vector
-        elif dimensions == 1:
+        elif len(axes) == 1:
             fundamental[name] = vector
+            # Retain every direct match, but derive with one row per axis.
+            # Prefer length over area or volume, then keep declaration order.
+            axis = axes[0]
+            previous = representatives.get(axis)
+            if previous is None or (key[axis] == 1 and fundamental[previous][axis] != 1):
+                representatives[axis] = name
         else:
             combinations[name] = vector
 
@@ -376,14 +385,15 @@ def set_standard_units(
             seen.add(key)
             canonical.append((name, dim))
 
-    basis = _extend_standard_basis(fundamental, combinations)
+    independent = {name: fundamental[name] for name in representatives.values()}
+    basis = _extend_standard_basis(independent, combinations)
 
     def prepare_matrix(entries):
         if not entries:
             return None, None
         return np.array(list(entries.values())), [resolved[name] for name in entries]
 
-    fundamental_matrix, fundamental_units = prepare_matrix(fundamental)
+    fundamental_matrix, fundamental_units = prepare_matrix(independent)
     basis_matrix, basis_units = prepare_matrix(basis)
 
     kernel.standards = standards
@@ -411,7 +421,7 @@ def _extend_standard_basis(fundamental, combinations):
     # A single candidate for a missing dimension can introduce another
     # unsatisfied dimension. Keep adding independent rows until the span is
     # complete. Prefer simpler units, then declaration order for ties.
-    rank = np.linalg.matrix_rank(list(basis.values())) if basis else 0
+    rank = len(basis)  # One representative per distinct axis.
     for name in sorted(combinations, key=lambda key: np.count_nonzero(combinations[key])):
         if rank == len(kernel.order_fundamental_units):
             break

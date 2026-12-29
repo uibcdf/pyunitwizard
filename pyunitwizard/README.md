@@ -39,11 +39,11 @@ Treat caller-provided dimensionality mappings as read-only, including on
 failed validation and on cache hits.
 
 Build the standard-unit tables and matrices before replacing the active
-policy. Reuse the parsed units and supplement the fundamental standards with
-independent combinations. Keep first-declared precedence for direct matches.
-Compound standards alone can supply a derived unit, such as force times speed
-for power. Solve the fundamental and extended systems separately only when
-their rows differ.
+policy. Keep all direct matches and use the first declaration for equal
+dimensions. Derive units with one representative per axis, preferring a
+first power such as length over area. Add independent combinations to this
+basis and solve once per new dimensionality. Compound standards alone can
+supply a derived unit, such as force times speed for power.
 
 Cache the selected standard independently of the requested output form.
 For a direct compound match, `get_standard_units()` retains the declaration

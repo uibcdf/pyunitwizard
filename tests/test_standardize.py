@@ -295,19 +295,53 @@ def test_compound_standards_must_span_the_requested_dimensions():
             puw.standardize(puw.quantity(1.0, "W"))
 
 
-def test_unsatisfied_fundamental_basis_is_only_solved_once(monkeypatch):
+@pytest.mark.parametrize("lengths", [("nm", "angstrom"), ("nm", "angstrom", "pm"), ("nm", "nm**2", "nm**3")])
+def test_redundant_standards_preserve_derived_speed(lengths):
+    scales = {"nm": 1.0, "angstrom": 10.0, "pm": 1000.0}
+    for standards in permutations((*lengths, "ps")):
+        with puw.context(default_form="pint", default_parser="pint", standard_units=standards):
+            first = next(name for name in standards if name in scales)
+            speed = puw.quantity(1.0, "nm/ps")
+            for _ in range(2):
+                result = puw.standardize(speed)
+                assert result.units == puw.unit(f"{first}/ps")
+                assert result.magnitude == pytest.approx(scales[first])
+
+
+def test_independent_basis_keeps_explicit_area_and_volume():
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["cm**3", "dm**2", "m", "s"]):
+        for unit in ("cm**3", "dm**2", "m", "m/s"):
+            assert puw.get_standard_units(puw.unit(unit)) == puw.unit(unit)
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m", "cm", "mm"]):
+        with pytest.raises(NoStandardsError):
+            puw.standardize(puw.quantity(1.0, "m/s"))
+
+
+@pytest.fixture
+def standard_solve_shapes(monkeypatch):
+    original = np.linalg.lstsq
+    calls = []
+
+    def count_solves(matrix, *args, **kwargs):
+        calls.append(matrix.shape)
+        return original(matrix, *args, **kwargs)
+
+    monkeypatch.setattr(np.linalg, "lstsq", count_solves)
+    return calls
+
+
+def test_derived_unit_needs_only_one_solve_with_an_extended_basis(standard_solve_shapes):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m", "cm", "kg/m**3"]):
+        for _ in range(2):
+            assert puw.get_standard_units(puw.unit("kg*m")) == puw.unit("kg*m")
+        assert standard_solve_shapes == [(len(puw.kernel.order_fundamental_units), 2)]
+
+
+def test_unsatisfied_fundamental_basis_is_only_solved_once(standard_solve_shapes):
     with puw.context(default_form="pint", default_parser="pint", standard_units=["m", "s"]):
-        original = np.linalg.lstsq
-        calls = []
-
-        def count_solves(matrix, *args, **kwargs):
-            calls.append(matrix.shape)
-            return original(matrix, *args, **kwargs)
-
-        monkeypatch.setattr(np.linalg, "lstsq", count_solves)
         with pytest.raises(NoStandardsError):
             puw.get_standard_units(dimensionality={"[M]": 1, "[L]": 2, "[T]": -3})
-        assert len(calls) == 1
+        assert len(standard_solve_shapes) == 1
 
 
 def test_standardize_unit_input_returns_standard_unit():
