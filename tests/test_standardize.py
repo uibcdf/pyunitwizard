@@ -220,6 +220,46 @@ def test_get_standard_units_uses_tentative_base_standards_for_combinations():
     assert standard_unit == "nm*ps"
 
 
+@pytest.mark.parametrize("first", ["string", "pint", "openmm.unit", "unyt"])
+def test_direct_compound_standard_honors_the_requested_form(first):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["N", "m/s", "cm/s"]):
+        source = puw.unit("km/h")
+        for form in (first, "string", "pint", "openmm.unit", "unyt", first):
+            expected = "m/s" if form == "string" else puw.unit("m/s", form=form)
+            for result in (puw.get_standard_units(source, form=form), puw.standardize(source, to_form=form)):
+                assert puw.get_form(result) == form
+                assert result == expected
+
+        assert puw.get_standard_units(source) == "m/s"
+        assert puw.get_form(puw.standardize(source)) == "pint"
+        speed = puw.standardize(puw.quantity(3.6, "km/h"))
+        assert speed.units == puw.unit("m/s")
+        assert speed.magnitude == pytest.approx(1.0)
+
+
+def test_compound_cache_reuses_the_first_standard_until_the_policy_changes():
+    speed = {"[L]": 1, "[T]": -1}
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m/s", "km/h"]):
+        assert puw.get_standard_units(dimensionality=speed, form="string") == "m/s"
+        assert list(puw.kernel.standard_units_by_dimensionality_cache.values()) == ["m/s"]
+        with puw.context(standard_units=["km/h", "m/s"]):
+            assert puw.get_standard_units(dimensionality=speed, form="pint") == puw.unit("km/h")
+            assert puw.get_standard_units(dimensionality=speed, form="string") == "km/h"
+        assert puw.get_standard_units(dimensionality=speed, form="string") == "m/s"
+
+
+def test_native_compound_standard_can_be_requested_in_a_different_backend():
+    native = openmm_unit.meter / openmm_unit.second
+    with puw.context(default_form="pint", default_parser="pint", standard_units=[native]):
+        source = puw.unit("km/h")
+        for _ in range(2):
+            result = puw.get_standard_units(source, form="pint")
+            assert puw.get_form(result) == "pint"
+            assert result == puw.unit("m/s")
+            assert puw.get_standard_units(source) == native
+            assert isinstance(puw.get_standard_units(source, form="string"), str)
+
+
 @pytest.mark.parametrize("other", ["J", "kg/s", "kg*m/s"])
 def test_standardize_mass_uses_a_sufficient_basis_in_any_order(other):
     mass = puw.quantity(1000.0, "g", form="pint", parser="pint")

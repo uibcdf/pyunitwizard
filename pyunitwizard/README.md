@@ -45,6 +45,12 @@ Compound standards alone can supply a derived unit, such as force times speed
 for power. Solve the fundamental and extended systems separately only when
 their rows differ.
 
+Cache the selected standard independently of the requested output form.
+For a direct compound match, `get_standard_units()` retains the declaration
+when the form is omitted. With an explicit backend, both `get_standard_units()`
+and `standardize()` return units usable by that backend. An explicit string
+request preserves the configured compound spelling.
+
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables
 only these native units during parsing and restores Astropy's registry after

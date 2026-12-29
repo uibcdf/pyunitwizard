@@ -127,6 +127,19 @@ with puw.context(default_form="pint", default_parser="pint", standard_units=["N"
     assert power == puw.quantity(1000.0, "N*m/s")
 ```
 
+For a direct compound match, `puw.get_standard_units()` preserves the
+configured declaration if you omit `form`. Request a backend explicitly
+when you need a unit for arithmetic. You can switch forms between calls.
+
+```python
+with puw.context(default_form="pint", default_parser="pint", standard_units=["m/s"]):
+    speed = puw.unit("km/h")
+    assert puw.get_standard_units(speed, form="string") == "m/s"
+    target = puw.get_standard_units(speed, form="pint")
+    assert puw.get_form(target) == "pint"
+    assert puw.standardize(speed, to_form="pint") == target
+```
+
 Temporarily, restoring the previous policy on exit:
 
 ```python

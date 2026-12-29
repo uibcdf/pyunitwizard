@@ -91,6 +91,49 @@ def _standard_units_lstsq(
     return None
 
 
+def _select_standard(exponents: tuple[float, ...], quantity_or_unit: Optional[QuantityOrUnit]) -> UnitLike:
+    """Choose the declared unit or derive one before resolving the output form."""
+    # Match the absolute tolerance used by np.isclose when comparing to zero.
+    dimensions = sum(abs(exponent) > 1e-08 for exponent in exponents)
+    if dimensions == 0:
+        for name in kernel.adimensional_standards:
+            if quantity_or_unit is None or are_compatible(quantity_or_unit, name):
+                return name
+        raise NoStandardsError
+
+    solution = np.array(exponents, dtype=float)
+    fundamental = kernel.dimensional_fundamental_standards
+    candidates = fundamental if dimensions == 1 else kernel.dimensional_combinations_standards
+    for name, vector in candidates.items():
+        if np.allclose(solution, vector):
+            return name
+
+    # The prepared basis includes every fundamental row. Prefer fundamental
+    # units for a compound result when they form a smaller, sufficient system.
+    basis = kernel.tentative_base_standards
+    if dimensions > 1 and fundamental and len(fundamental) < len(basis):
+        result = _standard_units_lstsq(
+            solution,
+            fundamental,
+            kernel.dimensional_fundamental_standards_matrix,
+            kernel.dimensional_fundamental_standards_units,
+        )
+        if result is not None:
+            return result
+
+    if basis:
+        result = _standard_units_lstsq(
+            solution,
+            basis,
+            kernel.tentative_base_standards_matrix,
+            kernel.tentative_base_standards_units,
+        )
+        if result is not None:
+            return result
+
+    raise NoStandardsError
+
+
 @signal(tags=["standardization"])
 def get_standard_units(
     quantity_or_unit: Optional[QuantityOrUnit] = None,
@@ -98,24 +141,42 @@ def get_standard_units(
     form: Optional[str] = None,
     parser: Optional[str] = None,
 ) -> UnitLike:
-    """Returns standard unit of the quantity or unit passed.
+    """Find a standard unit for a quantity, unit or dimensionality.
 
     Parameters
     ----------
-    quantity_or_unit: Any
-        A quantity or unit
+    quantity_or_unit : QuantityOrUnit, optional
+        A quantity or unit whose dimensions take precedence over `dimensionality`.
+    dimensionality : dict, optional
+        Dimension exponents. Omitted exponents are zero.
+    form : str, optional
+        Requested backend or ``"string"``. A direct compound match retains its
+        configured representation when omitted. Other results use the default
+        form.
+    parser : str, optional
+        Parser for unit expressions. Defaults to the configured parser.
 
     Returns
     -------
-    str
-        The standard unit.
+    UnitLike
+        The selected unit. An explicit string request preserves the spelling
+        of a directly matched compound standard.
 
     Raises
     ------
     NoStandardsError
-        If no standard units were defined.
+        If the configured standards cannot express the requested dimensions.
+
+    Examples
+    --------
+    >>> import pyunitwizard as puw
+    >>> with puw.context(default_form="pint", default_parser="pint", standard_units=["m/s"]):
+    ...     speed = puw.unit("km/h")
+    ...     puw.get_form(puw.get_standard_units(speed, form="pint"))
+    'pint'
     """
 
+    implicit_form = form is None
     form = digest_form(form)
     parser = digest_parser(parser)
 
@@ -124,78 +185,22 @@ def get_standard_units(
     elif dimensionality is None:
         dimensionality = {}
 
-    # The cache key is built in plain Python and consulted before any array
-    # work: on a hit none of it is needed, and `np.isclose` over these seven
-    # values costs more than everything else in this function put together.
-    exponents = [float(dimensionality.get(unit, 0)) for unit in kernel.order_fundamental_units]
-    solution_key = tuple(exponents)
+    # Cache the policy choice before any backend-specific conversion. A later
+    # caller can request a different form without another scan or solve.
+    key = tuple(float(dimensionality.get(axis, 0)) for axis in kernel.order_fundamental_units)
+    cache = kernel.standard_units_by_dimensionality_cache
+    standard = cache.get(key)
+    if standard is None:
+        standard = _select_standard(key, quantity_or_unit)
+        cache[key] = standard
 
-    cached_output = kernel.standard_units_by_dimensionality_cache.get(solution_key)
-    if cached_output is not None:
-        # The cache holds the standard as a string, so resolving it back to a
-        # unit is the whole remaining cost of a hit. `_target_unit_from_string`
-        # is the memoized form of exactly this conversion.
-        return _target_unit_from_string(cached_output, form, parser)
+    if implicit_form or (form == "string" and isinstance(standard, str)):
+        if standard in kernel.dimensional_combinations_standards:
+            return standard
 
-    solution = np.array(exponents, dtype=float)
-    # Equivalent to `np.isclose(exponent, 0.0)`, whose default tolerances
-    # reduce to `abs(exponent) <= atol` when comparing against zero.
-    n_dims_solution = sum(1 for exponent in exponents if abs(exponent) > 1e-08)
-
-    output: Optional[UnitLike] = None
-
-    if n_dims_solution == 0:
-        if len(kernel.adimensional_standards) == 0:
-            raise NoStandardsError
-
-        for standard_unit, _ in kernel.adimensional_standards.items():
-            if quantity_or_unit is None or are_compatible(quantity_or_unit, standard_unit):
-                output = standard_unit
-                break
-
-    elif n_dims_solution == 1:
-        for standard_unit, dim_array in kernel.dimensional_fundamental_standards.items():
-            if np.allclose(solution, dim_array):
-                output = standard_unit
-                break
-
-    else:
-        for standard_units, dim_array in kernel.dimensional_combinations_standards.items():
-            if np.allclose(solution, dim_array):
-                return standard_units
-
-        # The prepared basis contains all fundamental rows. Prefer a solution
-        # using only those rows when the two systems actually differ.
-        fundamental = kernel.dimensional_fundamental_standards
-        if fundamental and len(fundamental) < len(kernel.tentative_base_standards):
-            output = _standard_units_lstsq(
-                solution,
-                fundamental,
-                kernel.dimensional_fundamental_standards_matrix,
-                kernel.dimensional_fundamental_standards_units,
-            )
-
-    if output is None and n_dims_solution and kernel.tentative_base_standards:
-        output = _standard_units_lstsq(
-            solution,
-            kernel.tentative_base_standards,
-            kernel.tentative_base_standards_matrix,
-            kernel.tentative_base_standards_units,
-        )
-
-    if output is None:
-        raise NoStandardsError
-
-    if isinstance(output, str):
-        kernel.standard_units_by_dimensionality_cache[solution_key] = output
-    else:
-        kernel.standard_units_by_dimensionality_cache[solution_key] = convert(
-            output, to_form="string", parser=parser, to_type="unit"
-        )
-
-    output = convert(output, to_form=form, parser=parser, to_type="unit")
-
-    return output
+    if isinstance(standard, str):
+        return _target_unit_from_string(standard, form, parser)
+    return convert(standard, to_form=form, parser=parser, to_type="unit")
 
 
 @signal(tags=["standardization"])
