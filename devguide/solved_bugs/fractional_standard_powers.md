@@ -1,13 +1,13 @@
 ---
 summary: Rounding fractional powers rejects length derived from volume.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/106
-status: open
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: medium
 verification: reproduced
 area: [standardization]
-guard:
+guard: tests/test_standardize.py::test_derive_length_from_powered_standards
 normative:
 blocked_by: []
 supersedes: []
@@ -52,3 +52,15 @@ A looser tolerance alone could accept units with the wrong dimensions.
 - Check physical scale with 1000 pm expressed as 1 nm, including a cache hit.
 - Keep square roots and integer powers working. Reject a request for time
   with only a volume standard.
+
+## Source resolution on 2026-12-28
+
+[Correction](https://git.uibcdf.org/MolI/pyunitwizard/commit/620b8c8525504659cc0374ca0c9298cb785ca63f) · [Validation](../pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+
+Length now follows from nm³ or either order of mass and density. The guard
+checks units and values across repeated calls and rejects time with that basis.
+Additional cases cover a named litre root, arrays, string precision, near
+matches and changes of backend. A [Pint 0.26.2
+follow-up](https://git.uibcdf.org/MolI/pyunitwizard/commit/8d8d5e9fb11cb93ffe1ed536bcf781777c972047)
+separates a scalar from a parenthesized root with an explicit multiplication
+sign.

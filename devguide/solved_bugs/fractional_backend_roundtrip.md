@@ -1,13 +1,13 @@
 ---
 summary: Keep fractional powers when OpenMM, Astropy and OpenFF return units to Pint.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/108
-status: open
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: medium
 verification: reproduced
 area: [forms, standardization]
-guard:
+guard: tests/test_standardize.py::test_fractional_standard_returns_to_pint_with_its_original_dimension
 normative:
 blocked_by: []
 supersedes: []
@@ -39,3 +39,12 @@ must be able to return it to Pint for subsequent arithmetic.
 Check length and speed using litres and seconds, including bare units,
 scalars and arrays. Preserve foreign registry verification, the OpenMM
 molar-mass policy and the Astropy calorie checks.
+
+## Source resolution on 2026-12-28
+
+[Correction](https://git.uibcdf.org/MolI/pyunitwizard/commit/9f01f88c18609ff9db44472817df9a706e6b97b5) · [Validation](../pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+
+OpenMM, Astropy and OpenFF now preserve fractional powers when returning units
+and quantities to Pint. The guard checks length and speed, both directions for
+bare units and restored scalar and array values. The unyt control still passes.
+The isolated Pint profile omits OpenFF, which ran with Pint 0.25.3.

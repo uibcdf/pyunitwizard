@@ -1,0 +1,325 @@
+{
+  "tested_source": "8d8d5e9fb11cb93ffe1ed536bcf781777c972047",
+  "owner": "https://git.uibcdf.org/MolI/pyunitwizard/issues/5",
+  "platform": "Linux x86_64",
+  "python": "3.14.10",
+  "turn": {
+    "date": "2026-12-28",
+    "timezone": "America/Mexico_City",
+    "host": "Ixtlilton",
+    "reserved": "23:12",
+    "released": "23:23",
+    "cpus": 1,
+    "swap_bytes": 0,
+    "scratch_mib": 933,
+    "largest_unit_peak_mib": 658.1,
+    "largest_unit": "create isolated installation"
+  },
+  "source_command": "python -B -m pytest --receptor=llm --junitxml=<profile>.xml --cov-config=.coveragerc --cov=pyunitwizard --cov-report=xml:<profile>-coverage.xml tests/",
+  "installed_command": "python -B -m pytest --receptor=llm --junitxml=<profile>.xml <selected_modules>",
+  "development_metadata": {
+    "pint": "0.25.3",
+    "pytest": "9.2.0",
+    "pytest-receptor": "1.2.2",
+    "numpy": "2.5.5",
+    "smonitor": "0.23.0+7.g0319f65",
+    "argdigest": "0.17.1+10.g39e10ff",
+    "depdigest": "0.15.2+7.g60179c1",
+    "ackredit": "0.12.2+6.g7b4814d",
+    "openmm": "8.6.1",
+    "openff-units": "0.4.0",
+    "unyt": "3.2.0",
+    "astropy": "8.0.3",
+    "quantities": "0.17.0",
+    "physipy": "0.2.8",
+    "cf-units": "3.3.1",
+    "h5py": "3.16.0",
+    "zarr": "3.1.6",
+    "pyarrow": "25.0.0",
+    "ucumvert": "0.3.2",
+    "asdf": "6.0.0",
+    "asdf-astropy": "0.11.0"
+  },
+  "isolated_metadata": {
+    "argdigest": "0.17.1",
+    "astropy": "8.0.3",
+    "depdigest": "0.15.2",
+    "numpy": "2.5.5",
+    "openmm": "8.6.1",
+    "physipy": "0.2.8",
+    "pint": "0.26.2",
+    "pytest": "9.2.0",
+    "pytest-receptor": "1.2.2",
+    "pyunitwizard": "0.29.6+22.g8d8d5e9",
+    "quantities": "0.17.0",
+    "smonitor": "0.22.1",
+    "unyt": "3.2.0"
+  },
+  "wheel": {
+    "filename": "pyunitwizard-0.29.6+22.g8d8d5e9-py3-none-any.whl",
+    "sha256": "61ea619ffd8aff7542aca8a61d69ec74509a3085814f4258260bfc51aaa9f05b",
+    "build": "python -B -m pip wheel --no-index --no-deps --no-build-isolation",
+    "isolated_pip_check_exit": 0
+  },
+  "earlier_attempt": {
+    "source": "c05ead93927e47cc000233b1d4e41f2f565a223a",
+    "wheel_sha256": "1a1c8a133a6dc84158560f79d9de364d433b7cf58f1f484d6bc17242226484e8",
+    "full_passed": 1548,
+    "installed_passed": 1003,
+    "isolated_exit": 1,
+    "isolated_passed": 214,
+    "isolated_skipped": 2,
+    "isolated_failed": 2,
+    "isolated_junit_sha256": "15c2822ec96485cb56f3de26f965261f89c2c05daa3b9f99afb2183130145f8c",
+    "cause": "Pint 0.26.2 grouped the magnitude with a parenthesized unit before applying the exponent."
+  },
+  "profiles": {
+    "full": {
+      "exit": 0,
+      "passed": 1548,
+      "case_skips": 1,
+      "collection_skips": 0,
+      "skipped_cases": [
+        "test_round_trip_is_exact[values1-nM-json]"
+      ],
+      "unit_seconds": 110.012,
+      "unit_peak_mib": 438.2,
+      "junit_sha256": "df0ad02415ac2acf501baab5b013baf3b92b7982557e9c677eac856d7023635c",
+      "line_rate": 0.9357,
+      "branch_rate": 0.876,
+      "coverage_sha256": "7d541d57c204c2100823e4dd088c9d587661af72365c16ac3d48a352a6a1c5ab"
+    },
+    "installed": {
+      "exit": 0,
+      "passed": 1003,
+      "case_skips": 1,
+      "collection_skips": 0,
+      "skipped_cases": [
+        "test_round_trip_is_exact[values1-nM-json]"
+      ],
+      "unit_seconds": 55.47,
+      "unit_peak_mib": 303.7,
+      "junit_sha256": "6ec29e8305be1f1a6128452c67fe9ae62a126ace39d2af4e63a4d32dcb4031f5",
+      "selected_modules": [
+        "astropy_units.test_calorie_interop",
+        "dialects.test_cf",
+        "dialects.test_ucum",
+        "dialects.test_vocabulary",
+        "forms.test_api_openff_units",
+        "forms.test_api_pint",
+        "integration.test_backend_attribution",
+        "openmm_unit.test_convert_with_openmm_unit",
+        "physipy.test_convert_physipy",
+        "pint.test_foreign_registry",
+        "pint.test_length_rounding",
+        "pint.test_string_array_roundtrip",
+        "quantities.test_convert_quantities",
+        "storage.test_arrow",
+        "storage.test_asdf",
+        "storage.test_hdf5",
+        "storage.test_zarr",
+        "test_api_layout",
+        "test_backend_declarations",
+        "test_check",
+        "test_comparison_branches",
+        "test_concurrent_first_use",
+        "test_configure",
+        "test_context",
+        "test_conversion_branches",
+        "test_depdigest_contract",
+        "test_ensure_quantity",
+        "test_has_unit",
+        "test_introspection_probe",
+        "test_measurement_record",
+        "test_minimum_quantity_protocol_contract",
+        "test_molsyssketcher_quantity_contract",
+        "test_openff_optional",
+        "test_parse",
+        "test_quantity_record",
+        "test_quantity_record_empty",
+        "test_ragged_quantities",
+        "test_record_append",
+        "test_record_arrays",
+        "test_record_extensions_consumer",
+        "test_record_tagged",
+        "test_specialized",
+        "test_standardize",
+        "test_storage_optional"
+      ]
+    },
+    "clean": {
+      "exit": 0,
+      "passed": 216,
+      "case_skips": 2,
+      "collection_skips": 0,
+      "skipped_cases": [
+        "test_liter_root_is_evaluated_in_the_requested_backend[openff.units]",
+        "test_fractional_standard_returns_to_pint_with_its_original_dimension[openff.units]"
+      ],
+      "unit_seconds": 17.206,
+      "unit_peak_mib": 189.2,
+      "junit_sha256": "f9f16b081ab411d4a906a7e73be400866e4c12a29873f0ac34c4b4ef52e2bfbc",
+      "selected_modules": [
+        "astropy_units.test_calorie_interop",
+        "physipy.test_convert_physipy",
+        "pint.test_foreign_registry",
+        "pint.test_length_rounding",
+        "pint.test_string_array_roundtrip",
+        "quantities.test_convert_quantities",
+        "test_minimum_quantity_protocol_contract",
+        "test_standardize"
+      ]
+    }
+  },
+  "round_trips": {
+    "installed": 112,
+    "backends": [
+      "pint",
+      "openmm.unit",
+      "unyt",
+      "astropy.units",
+      "openff.units",
+      "quantities",
+      "physipy"
+    ],
+    "standards_and_input": [
+      [
+        [
+          "nm**3"
+        ],
+        "nm"
+      ],
+      [
+        [
+          "kg",
+          "kg/m**3"
+        ],
+        "m"
+      ],
+      [
+        [
+          "nm",
+          "angstrom",
+          "pm",
+          "ps"
+        ],
+        "nm/ps"
+      ],
+      [
+        [
+          "liter"
+        ],
+        "m"
+      ]
+    ],
+    "values": [
+      "1.0",
+      "np.linspace(-5, 5, 10001)"
+    ],
+    "repetitions": 2,
+    "checked": "Compare magnitude in original Pint units after standardization in each target backend. rtol=1e-12, atol=1e-14."
+  },
+  "molsysmt_probe": {
+    "source": "950998d1e4703c7ba29ae48ba357726a6b30ad0e",
+    "unchanged": {
+      "charge_unit": "e",
+      "energy_unit": "kJ/mol",
+      "length_unit": "nanometer",
+      "mass_unit": "dalton",
+      "temperature_unit": "kelvin",
+      "time_unit": "picosecond"
+    }
+  },
+  "docs": {
+    "strict_html_exit": 0,
+    "examples_executed": 6,
+    "rendered_page": "content/user/configuration.html"
+  },
+  "benchmark": {
+    "driver": "benchmarks/conversion_baseline.py",
+    "base": "0b63c42101c54f89053e1a23abdc1170012f35d3",
+    "candidate": "8d8d5e9fb11cb93ffe1ed536bcf781777c972047",
+    "units": "microseconds per call",
+    "summary": "Median of four per-process medians per tree and clock. Five repeats per median. Single CPU with one native thread.",
+    "elapsed_time": {
+      "order": [
+        "before",
+        "after",
+        "after",
+        "before",
+        "after",
+        "before",
+        "before",
+        "after"
+      ],
+      "iterations": 500,
+      "policy_iterations": 50,
+      "mass_length_iterations": 300,
+      "results": {
+        "convert_nm_to_angstrom": [36.219542, 43.536306, 42.635994, 42.164694, 37.70478, 36.965604, 38.096622, 55.675752],
+        "get_value_nm_to_angstrom": [32.949742, 40.4895, 39.396486, 39.363776, 34.710216, 34.022424, 50.058702, 35.625448],
+        "get_form_quantity": [1.832374, 1.991628, 2.137716, 2.232072, 2.131198, 2.038178, 2.247604, 2.226156],
+        "is_quantity_quantity": [5.544126, 5.114734, 4.777976, 4.993638, 5.26409, 5.587758, 5.192646, 5.638902],
+        "parse_string_quantity": [18.295948, 18.03683, 18.086948, 17.934018, 19.312, 19.36405, 18.789954, 18.944978],
+        "parse_array_string_quantity": [2.322152, 2.744154, 2.858526, 2.587798, 2.883016, 2.994092, 2.995042, 2.81864],
+        "get_dimensionality_quantity": [8.610158, 9.26984, 7.905682, 8.274674, 8.945522, 9.098026, 8.205488, 8.933578],
+        "get_dimensionality_unit": [6.001884, 6.62828, 7.141764, 6.394566, 7.049512, 7.188482, 7.372356, 6.952388],
+        "standardize_meter_quantity": [84.993954, 94.50468, 90.497254, 94.836418, 85.906764, 89.156342, 88.041686, 88.225134],
+        "standardize_canonical": [8.765664, 7.917332, 8.184724, 8.391788, 8.903912, 8.246072, 8.918682, 8.67923],
+        "get_standard_energy_string": [15.215986, 13.555036, 14.388086, 14.235426, 15.356134, 14.062254, 14.607464, 14.551062],
+        "standardize_energy_quantity": [90.290394, 86.564294, 92.41143, 94.812104, 88.61349, 86.583812, 87.871194, 88.944888],
+        "standardize_derived_speed": [95.209686, 90.296862, 96.56828, 91.328506, 87.606184, 87.677658, 87.302838, 88.013772],
+        "ensure_canonical_length": [18.97232, 21.45741, 21.431502, 18.6549, 21.264986, 19.570056, 19.74458, 19.826398],
+        "get_value_pm_int64_to_nm": [61.484996, 61.731614, 65.778832, 62.026824, 57.287614, 56.327524, 57.061228, 57.231194],
+        "get_value_pm_float64_to_nm": [50.27319, 51.850134, 53.308724, 49.486894, 45.863222, 47.112348, 48.251788, 46.58603],
+        "configure_standard_units": [492.51426, 216.121, 229.75784, 473.26526, 191.14866, 448.36996, 442.4868, 218.13022]
+      },
+      "results_telemetry_disabled": {
+        "convert_nm_to_angstrom": [27.469912, 34.03056, 31.49983, 29.742188, 26.83932, 26.861332, 28.63434, 28.642682],
+        "get_value_nm_to_angstrom": [27.43809, 26.908414, 26.174394, 28.289642, 26.890182, 25.439896, 27.321908, 26.660662],
+        "get_form_quantity": [0.596148, 0.581518, 0.485344, 0.459482, 0.621918, 0.593348, 0.602016, 0.525524],
+        "is_quantity_quantity": [2.015884, 2.087672, 2.003372, 1.927092, 2.179788, 2.16302, 2.087592, 2.115576],
+        "parse_string_quantity": [8.56288, 8.332672, 8.3157, 8.266182, 8.782126, 8.597388, 8.712156, 8.44581],
+        "parse_array_string_quantity": [1.103232, 1.013614, 1.028506, 1.226244, 1.226, 1.193146, 1.129576, 1.236612],
+        "get_dimensionality_quantity": [5.08346, 4.533538, 5.145956, 4.590188, 5.293166, 5.096968, 5.117556, 5.05849],
+        "get_dimensionality_unit": [3.637436, 3.031338, 3.371694, 2.864384, 3.489786, 3.626306, 3.391432, 3.297796],
+        "standardize_meter_quantity": [72.818752, 66.044114, 70.714748, 69.178062, 65.143292, 64.132104, 64.372214, 62.80335],
+        "standardize_canonical": [5.108196, 4.656446, 4.71038, 4.608786, 5.1121, 5.002662, 5.109638, 5.117474],
+        "get_standard_energy_string": [8.657864, 8.510046, 8.505838, 8.595612, 8.8382, 8.817878, 8.59106, 15.001596],
+        "standardize_energy_quantity": [69.871158, 67.022686, 65.908322, 65.998308, 62.79705, 64.303896, 64.516596, 62.98017],
+        "standardize_derived_speed": [71.482986, 68.900046, 67.878428, 66.69738, 63.325604, 64.645384, 66.069502, 63.814634],
+        "ensure_canonical_length": [12.583278, 12.802386, 12.738344, 11.184132, 12.532684, 12.043998, 12.718118, 12.679936],
+        "get_value_pm_int64_to_nm": [49.118458, 51.846608, 52.959356, 47.395378, 45.214322, 46.73996, 46.069304, 46.82162],
+        "get_value_pm_float64_to_nm": [42.378388, 41.78271, 42.32857, 38.789906, 34.460812, 37.15115, 35.327594, 37.440058],
+        "configure_standard_units": [457.86556, 165.13934, 168.05944, 401.96818, 153.2522, 402.8706, 390.78888, 168.65426]
+      },
+      "mass_length": {
+        "cached": [5.342413, 4.95674, 5.47354, 4.88713, 5.680353, 5.108173, 5.166313, 5.473003],
+        "uncached": [531.55957, 317.82874, 316.61819, 506.855543, 264.392997, 491.04181, 493.307537, 275.88073]
+      }
+    },
+    "thread_time": {
+      "order": [
+        "after",
+        "before",
+        "before",
+        "after",
+        "before",
+        "after",
+        "after",
+        "before"
+      ],
+      "iterations": 1500,
+      "configure_and_uncached_iterations": 150,
+      "telemetry": true,
+      "medians": {
+        "convert": [38.43951, 38.917107, 37.848011, 37.5528, 37.045621, 37.56843, 37.878169, 37.093373],
+        "ensure": [20.517314, 20.950613, 20.475517, 20.492536, 19.199247, 20.160378, 20.497526, 21.053089],
+        "standardize": [89.812648, 93.495784, 88.432547, 89.06654, 86.811482, 89.459392, 89.302789, 89.547025],
+        "configure": [213.568733, 430.945473, 448.010393, 217.132567, 435.90798, 212.785913, 216.727, 469.6106],
+        "cached": [5.231459, 4.995492, 5.220673, 5.249957, 5.045695, 5.357833, 5.360141, 5.237735],
+        "uncached": [283.99526, 492.66592, 495.91038, 291.52514, 468.337853, 286.519327, 286.4052, 507.368033]
+      }
+    }
+  }
+}

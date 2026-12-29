@@ -4,7 +4,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 
 <!-- generated: devguide_index -->
 
-### Resolved (83)
+### Resolved (89)
 
 - [`2026-09-25-python-ecosystem-policy-review.md`](../completed_proposals/2026-09-25-python-ecosystem-policy-review.md) — [#89](https://github.com/uibcdf/pyunitwizard/issues/89) — Review inherited Python ecosystem policy in PyUnitWizard. *(measured)*
 - [`adopt_molsyssuite_python_tooling_policy.md`](../completed_proposals/adopt_molsyssuite_python_tooling_policy.md) — [#74](https://github.com/uibcdf/pyunitwizard/issues/74) — Adopt the shared Python and Ruff development baseline. *(measured)*
@@ -33,6 +33,8 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`expected_negative_probe_cost.md`](../completed_proposals/expected_negative_probe_cost.md) — [#141](https://github.com/uibcdf/pyunitwizard/issues/141) — Avoid building filtered diagnostics for expected negative quantity probes. *(measured)*
 - [`foreign_pint_registry_quantities.md`](../solved_bugs/foreign_pint_registry_quantities.md) — [#84](https://github.com/uibcdf/pyunitwizard/issues/84) — Pint quantities from another UnitRegistry were misclassified and could not enter the shared kernel. *(high, reproduced)*
 - [`foreign_standard_aliases.md`](../solved_bugs/foreign_standard_aliases.md) — [#98](https://git.uibcdf.org/MolI/pyunitwizard/issues/98) — Verify foreign unit definitions before accepting canonical quantities. *(critical, reproduced)*
+- [`fractional_backend_roundtrip.md`](../solved_bugs/fractional_backend_roundtrip.md) — [#108](https://git.uibcdf.org/MolI/pyunitwizard/issues/108) — Keep fractional powers when OpenMM, Astropy and OpenFF return units to Pint. *(medium, reproduced)*
+- [`fractional_standard_powers.md`](../solved_bugs/fractional_standard_powers.md) — [#106](https://git.uibcdf.org/MolI/pyunitwizard/issues/106) — Rounding fractional powers rejects length derived from volume. *(medium, reproduced)*
 - [`full_suite_profiles_missing_backends.md`](../solved_bugs/full_suite_profiles_missing_backends.md) — [#99](https://github.com/uibcdf/pyunitwizard/issues/99) — Full-suite release and development profiles omit supported backends. *(medium, reproduced)*
 - [`function_citation_provider.md`](../completed_proposals/function_citation_provider.md) — [#94](https://github.com/uibcdf/pyunitwizard/issues/94) — Pilot dependency-free function citation declarations for PyUnitWizard. *(measured)*
 - [`installed_astropy_optional_closure.md`](../solved_bugs/installed_astropy_optional_closure.md) — [#131](https://github.com/uibcdf/pyunitwizard/issues/131) — Qualify the original staged artifact without unrelated Astropy recommended extras. *(medium, reproduced)*
@@ -47,12 +49,15 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`optional_backend_audit_boundary.md`](../completed_proposals/optional_backend_audit_boundary.md) — [#93](https://github.com/uibcdf/pyunitwizard/issues/93) — Document exact-file optional-import audit exceptions with startup guards. *(measured)*
 - [`parse_non_string_input_before_parser_resolution.md`](../solved_bugs/parse_non_string_input_before_parser_resolution.md) — [#79](https://github.com/uibcdf/pyunitwizard/issues/79) — Validate non-string parse input before parser resolution. *(high, reproduced)*
 - [`parse_string_test_policy.md`](../solved_bugs/parse_string_test_policy.md) — [#129](https://github.com/uibcdf/pyunitwizard/issues/129) — Scope the parse-to-string test's Pint policy instead of inheriting ambient state. *(low, reproduced)*
+- [`physipy_unit_scales.md`](../solved_bugs/physipy_unit_scales.md) — [#107](https://git.uibcdf.org/MolI/pyunitwizard/issues/107) — Preserve angstrom and liter when translating Pint units into Physipy. *(medium, reproduced)*
 - [`pilot_optional_backend_attribution.md`](../completed_proposals/pilot_optional_backend_attribution.md) — [#92](https://github.com/uibcdf/pyunitwizard/issues/92) — Pilot optional attribution of executed third-party software and its articles. *(measured)*
 - [`pint_registry_dimensionality.md`](../solved_bugs/pint_registry_dimensionality.md) — [#94](https://git.uibcdf.org/MolI/pyunitwizard/issues/94) — Isolate dimensionality lookups across Pint registries. *(high, reproduced)*
 - [`pint_string_unit_construction.md`](../completed_proposals/pint_string_unit_construction.md) — [#142](https://github.com/uibcdf/pyunitwizard/issues/142) — Reuse resolved Pint unit definitions for string-unit construction. *(measured)*
 - [`pint_unyt_atomic_mass_names.md`](../solved_bugs/pint_unyt_atomic_mass_names.md) — [#124](https://github.com/uibcdf/pyunitwizard/issues/124) — Translate Pint atomic-mass names and prefixes to reversible unyt units. *(medium, reproduced)*
 - [`pr_ci_can_be_skipped_and_direct_push_debt_is_unchecked.md`](../solved_bugs/pr_ci_can_be_skipped_and_direct_push_debt_is_unchecked.md) — [#91](https://github.com/uibcdf/pyunitwizard/issues/91) — PR CI can be skipped and direct-push debt is unchecked *(high, measured)*
 - [`python_314_support.md`](../completed_proposals/python_314_support.md) — [#78](https://github.com/uibcdf/pyunitwizard/issues/78) — Adopt Python 3.14 support with clean installed-package and release evidence. *(measured)*
+- [`quantities_measurement_one.md`](../solved_bugs/quantities_measurement_one.md) — [#109](https://git.uibcdf.org/MolI/pyunitwizard/issues/109) — Keep scalar one and single-element arrays as quantities in the quantities adapter. *(medium, reproduced)*
+- [`quantities_unit_scale.md`](../solved_bugs/quantities_unit_scale.md) — [#110](https://git.uibcdf.org/MolI/pyunitwizard/issues/110) — Preserve unit scale when constructing quantities objects from values and units. *(high, reproduced)*
 - [`quantity_interchange_design.md`](../completed_proposals/quantity_interchange_design.md) — [#83](https://github.com/uibcdf/pyunitwizard/issues/83) — Record the accepted design and bounded provisional QuantityRecord implementation. *(measured)*
 - [`quantity_record.md`](../completed_proposals/quantity_record.md) — [#82](https://github.com/uibcdf/pyunitwizard/issues/82) — QuantityRecord — an inert interchange form that never loses or misreads a unit (provisional MVP implemented). *(measured)*
 - [`quantity_record_append.md`](../completed_proposals/quantity_record_append.md) — [#105](https://github.com/uibcdf/pyunitwizard/issues/105) — Define verified append operations for block-based QuantityRecords. *(measured)*
@@ -69,6 +74,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`ragged_quantity_capabilities.md`](../completed_proposals/ragged_quantity_capabilities.md) — [#148](https://github.com/uibcdf/pyunitwizard/issues/148) — Qualify object-row quantities and diagnose unsupported backend operations. *(reproduced)*
 - [`receptor_misclassifies_composite_conda_publication.md`](../solved_bugs/receptor_misclassifies_composite_conda_publication.md) — [#73](https://github.com/uibcdf/pyunitwizard/issues/73) — Use the release profile for action-internal Conda publication. *(low, reproduced)*
 - [`record_handshake_test_policy.md`](../solved_bugs/record_handshake_test_policy.md) — [#139](https://github.com/uibcdf/pyunitwizard/issues/139) — Isolate the record dimension-handshake regression from session output defaults. *(low, reproduced)*
+- [`redundant_length_standards.md`](../solved_bugs/redundant_length_standards.md) — [#105](https://git.uibcdf.org/MolI/pyunitwizard/issues/105) — Redundant length standards can prevent speed standardization. *(medium, reproduced)*
 - [`rejected_standard_units.md`](../solved_bugs/rejected_standard_units.md) — [#99](https://git.uibcdf.org/MolI/pyunitwizard/issues/99) — Preserve active standard units after invalid entries. *(high, reproduced)*
 - [`release_0.28.0.md`](../completed_proposals/release_0.28.0.md) — [#110](https://github.com/uibcdf/pyunitwizard/issues/110) — Qualify and publish 0.28.0 with the exact staged Conda artifact. *(inspected)*
 - [`release_0.28.1.md`](../completed_proposals/release_0.28.1.md) — [#112](https://github.com/uibcdf/pyunitwizard/issues/112) — Qualify and publish the 0.28.1 declaration-plan optimization. *(inspected)*

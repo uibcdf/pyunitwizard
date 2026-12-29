@@ -56,6 +56,11 @@ A quantity handled by PyUnitWizard must support, through public API:
   matches must honor the requested backend even after a lookup in another form.
   For compound standards declared as text, an explicit string request preserves
   the configured spelling.
+- Redundant scales must not prevent derivation. Prefer an explicit first
+  power over area or volume when deriving speed. Preserve fractional powers
+  through conversion and reject a target with missing dimensions.
+- Preserve both the scale and the shape of a measurement of one. An
+  explicitly requested bare unit must retain its scale or fail explicitly.
 
 ## Managed Pint length conversions
 
@@ -84,3 +89,5 @@ Those belong to separate contracts and extension guides.
   - `tests/test_conversion_branches.py` (unit-string conversion regression path)
   - `tests/pint/test_foreign_registry.py` and `tests/pint/test_length_rounding.py`
   - `tests/test_ensure_quantity.py`, `tests/test_configure.py` and `tests/test_standardize.py`
+  - `tests/physipy/test_convert_physipy.py`, `tests/quantities/test_convert_quantities.py`
+    and `tests/pint/test_string_array_roundtrip.py`

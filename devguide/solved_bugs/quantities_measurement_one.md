@@ -1,13 +1,13 @@
 ---
 summary: Keep scalar one and single-element arrays as quantities in the quantities adapter.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/109
-status: open
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: medium
 verification: reproduced
 area: [forms, quantities]
-guard:
+guard: tests/quantities/test_convert_quantities.py::test_quantities_magnitude_one_is_a_measurement
 normative:
 blocked_by: []
 supersedes: []
@@ -38,3 +38,12 @@ workflow even when the unit is already the requested standard.
 Check 100 cm for 1 m, an adjacent float, one-element arrays and
 compound speeds. A bare native unit and an explicitly extracted unit
 must remain usable as units without changing the caller's measurement.
+
+## Source resolution on 2026-12-28
+
+[Correction](https://git.uibcdf.org/MolI/pyunitwizard/commit/48bd610b322dc41faf4374dd0f93f4390dcb4ae1) · [Validation](../pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+
+A measurement of one metre now yields 100 cm without losing the scalar or array
+shape. The guard exercises the adjacent float and single-element arrays. An
+explicit extraction leaves the source unchanged. Use PyUnitWizard's unit
+constructor for a bare compound unit.

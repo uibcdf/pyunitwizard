@@ -1,13 +1,13 @@
 ---
 summary: Redundant length standards can prevent speed standardization.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/105
-status: open
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: medium
 verification: reproduced
 area: [configure, standardization]
-guard:
+guard: tests/test_standardize.py::test_redundant_standards_preserve_derived_speed
 normative:
 blocked_by: []
 supersedes: []
@@ -56,3 +56,12 @@ and retaining all direct declarations for lookup.
   converted magnitude, including 10 angstrom/ps for 1 nm/ps.
 - Preserve direct area and volume requests and the existing mass and power
   cases. A policy with length alone must still reject speed.
+
+## Source resolution on 2026-12-28
+
+[Correction](https://git.uibcdf.org/MolI/pyunitwizard/commit/3d2b43d5cfb4ef94e4860b1b82cb92df727c5ca3) · [Validation](../pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+
+Both 24-order sets now produce a speed with the requested scale, including 10
+angstrom/ps for 1 nm/ps when angstrom comes first. Direct area and volume
+matches still apply. A separate check counts one solve for the first
+extended-basis lookup and none for a repeat.

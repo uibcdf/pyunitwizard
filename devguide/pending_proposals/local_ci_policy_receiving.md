@@ -216,6 +216,73 @@ The direct energy match avoided a repeated scan in both modes. The speed
 measurements moved in opposite directions. These short runs do not establish
 a speed improvement for derived units.
 
+### Derived standards and adapter validation
+
+On 28 December 2026, [source `8d8d5e9`](https://git.uibcdf.org/MolI/pyunitwizard/commit/8d8d5e9fb11cb93ffe1ed536bcf781777c972047)
+passed the following checks on Linux x86_64 with Python 3.14.10. The
+[receipt](../evidence/manual_validation_8d8d5e9_20261228.json) records the
+wheel digest, installed selections, dependencies, run hashes and measurements.
+
+| Profile | Passed | Skipped | Pytest time | Peak memory |
+| --- | ---: | ---: | ---: | ---: |
+| Full suite, Pint 0.25.3, OpenFF and storage | 1,548 | 1 | 106.99 s | 438.2 MiB |
+| Same providers, 44 installed modules | 1,003 | 1 | 52.70 s | 303.7 MiB |
+| Isolated Pint 0.26.2, eight installed modules | 216 | 2 | 13.05 s | 189.2 MiB |
+
+All three runs exited zero. Source coverage was 93.57% of lines and 87.60%
+of branches. The first two runs skipped the strict JSON round trip with NaN
+and passed the explicit rejection test. Each emitted the expected legacy
+import warning. The isolated run passed `pip check` and skipped only the two
+OpenFF cases that ran in the other profiles.
+
+The first private wheel at `c05ead9` passed with Pint 0.25.3. Two isolated
+tests exposed a scalar parsing difference in Pint 0.26.2. It interpreted
+`10 (liter) ** p` as a power of the entire measurement. Explicit multiplication
+now keeps the magnitude outside the power. Both installed runs used the rebuilt
+wheel `pyunitwizard-0.29.6+22.g8d8d5e9-py3-none-any.whl`. Strict Sphinx HTML,
+the rendered configuration page and six examples passed. The site turn ran
+from 23:12 to 23:23 CST. No packages were published.
+
+The installed round-trip probe used each of the seven backends as the
+default with a Pint parser. For each of four policies it standardized a
+scalar and an array of 10,001 elements twice, then converted back to the
+original unit in Pint. All 112 comparisons passed. The probe logged a Pint
+warning about the electric potential definition. All six MolSysMT HDF5
+attribute labels from the earlier provider probe were unchanged. Consumer
+adoption and the remaining platform and package checks stay separate.
+
+The new regression guards cover [redundant standards](../solved_bugs/redundant_length_standards.md),
+[fractional powers](../solved_bugs/fractional_standard_powers.md),
+[Physipy units](../solved_bugs/physipy_unit_scales.md),
+[backend round trips](../solved_bugs/fractional_backend_roundtrip.md),
+[measurements of one](../solved_bugs/quantities_measurement_one.md) and
+[unit scales in quantities](../solved_bugs/quantities_unit_scale.md).
+
+#### Timing comparison with `0b63c42`
+
+Each column below is the median of four fresh process medians on one CPU.
+The [driver](../../benchmarks/conversion_baseline.py) used five repeats
+with telemetry enabled. The elapsed-time runs used 500 calls per sample,
+50 for policy setup and 300 for the two additional lookups. The separate
+thread CPU measurements used 1,500 calls, reduced to 150 for setup and
+uncached lookups. Each set alternated which revision ran first.
+
+| Operation | Elapsed µs before | Elapsed µs after | CPU µs before | CPU µs after |
+| --- | ---: | ---: | ---: | ---: |
+| Set four standards | 460.818 | 217.126 | 441.959 | 215.148 |
+| Look up kg·m without a cached choice | 500.082 | 296.249 | 494.288 | 286.462 |
+| Repeat the cached kg·m lookup | 5.137 | 5.473 | 5.133 | 5.304 |
+| Standardize derived speed | 89.503 | 89.155 | 88.990 | 89.381 |
+| Convert nm to angstrom | 37.531 | 43.086 | 37.471 | 37.723 |
+| Validate a canonical length | 19.271 | 21.348 | 20.713 | 20.495 |
+
+The extra lookup used `get_standard_units(dimensionality={"[M]": 1, "[L]": 1}, form="pint")`
+with standards `["m", "kg/m**3"]`. Only the dimensionality-to-standard
+cache was cleared before each uncached call. The new basis needs one
+solve. Both clocks show lower setup and uncached costs. The cached
+lookup took 0.17 µs more CPU per call. The larger elapsed-time increases
+for conversion and validation did not recur in the CPU measurements.
+
 ## Proposed local Conda rehearsal
 
 Proposed identity for maintainer review: PyUnitWizard `0.29.6`, source

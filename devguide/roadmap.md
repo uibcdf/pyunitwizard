@@ -5,8 +5,11 @@ current published `0.29.x` baseline before a separately approved `1.0.0` release
 
 ## Development priorities — 2026-12-28
 
-1. Verify stored unit spellings in consumer workflows. The
-   [source and installed checks](pending_proposals/local_ci_policy_receiving.md#compound-unit-follow-up)
+1. Check whether any consumer used the optional `quantities` backend to
+   construct measurements with separate values and units. Compare affected
+   [scaled values](solved_bugs/quantities_unit_scale.md) with their original
+   inputs. Verify stored unit spellings in consumer workflows. The latest
+   [source and installed checks](pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
    cover [power from force and speed](solved_bugs/compound_power_basis.md),
    [explicit backend selection](solved_bugs/compound_standard_form.md)
    and [mass and density in either order](solved_bugs/mass_standard_basis.md).

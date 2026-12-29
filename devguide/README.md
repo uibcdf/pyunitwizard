@@ -7,14 +7,19 @@ This directory contains operational guidance for maintaining and releasing PyUni
 
 ## Current checkpoint (2026-12-28)
 
-- **Unit integrity.** [Main at `6e15ba0`](https://git.uibcdf.org/MolI/pyunitwizard/commit/6e15ba0dbf727c35a4bbfd0db7cef3b53237aa13)
+- **Unit integrity.** [Tested source `8d8d5e9`](https://git.uibcdf.org/MolI/pyunitwizard/commit/8d8d5e9fb11cb93ffe1ed536bcf781777c972047)
   includes the [registry and policy fixes](archive/README.md) and
   [single rounding for integer lengths](completed_proposals/integer_length_rounding.md).
   Compound standards now support [derived power](solved_bugs/compound_power_basis.md)
   and [explicit backend requests](solved_bugs/compound_standard_form.md).
+- **Check older quantities data.** If you used the optional `quantities`
+  backend with separate values and units, [verify scaled inputs](solved_bugs/quantities_unit_scale.md)
+  against original data. Two nanometres could have been interpreted as two metres.
 - **Source and tests.** The [December validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
   covers `0b098d7` and its wheel. The [compound-unit follow-up](pending_proposals/local_ci_policy_receiving.md#compound-unit-follow-up)
   records the full Linux suite, installed tests and timings for `6e15ba0`.
+  The [latest validation](pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+  covers `8d8d5e9` and the seven-backend round trips.
   [PyUnitWizard #5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) tracks
   hosted checks and the remaining source and installed matrices. Resume hosted
   checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)

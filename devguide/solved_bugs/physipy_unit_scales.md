@@ -1,13 +1,13 @@
 ---
 summary: Preserve angstrom and liter when translating Pint units into Physipy.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/107
-status: open
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: medium
 verification: reproduced
 area: [forms, physipy]
-guard:
+guard: tests/physipy/test_convert_physipy.py::test_physipy_preserves_pint_unit_scale
 normative:
 blocked_by: []
 supersedes: []
@@ -40,3 +40,12 @@ and a [liter root](fractional_standard_powers.md) from working with Physipy.
 Check SI values and round trips for bare units, scalars and arrays.
 Verify derived policies with Physipy as the default. Unavailable factors
 should have an explicit domain error. Keep the Physipy parser unsupported.
+
+## Source resolution on 2026-12-28
+
+[Correction](https://git.uibcdf.org/MolI/pyunitwizard/commit/fe0d214ea8d6309aaf5e0e9bf1db534cf8ae6c4e) · [Validation](../pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+
+The guard checks Physipy SI values and a return to the original Pint unit for
+angstroms, litres, compound speeds and a named root. Scalars, arrays and bare
+units passed. Companion tests cover Physipy as the active backend and the
+explicit error for a missing factor.
