@@ -93,6 +93,10 @@ _dimensions_translator = {
 }
 
 
+def _angle_power(unit: openmm_unit.Unit) -> float:
+    return next((power for base, power in unit.iter_base_dimensions() if base.name == "angle"), 0)
+
+
 def dimensionality(quantity_or_unit: Union[openmm_unit.Quantity, openmm_unit.Unit]) -> Dict[str, int]:
     """Returns the dimensionality of the quantity or unit.
 

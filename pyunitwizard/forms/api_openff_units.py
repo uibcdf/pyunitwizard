@@ -91,6 +91,12 @@ def unit_to_openff_units(unit: Any) -> Any:
     return quantity_to_openff_units(unit)
 
 
+def _angle_power(unit: Any) -> float:
+    from .api_pint import _angle_power as pint_angle_power
+
+    return pint_angle_power(unit)
+
+
 def dimensionality(obj: Any) -> Dict[str, int]:
     """Describe dimensions using the shared Pint adapter."""
     from .api_pint import dimensionality as describe

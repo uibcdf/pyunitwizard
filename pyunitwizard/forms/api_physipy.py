@@ -51,6 +51,11 @@ def is_quantity(quantity_or_unit: Any) -> bool:
     return _is_physipy_quantity(quantity_or_unit) and not is_unit(quantity_or_unit)
 
 
+def _angle_power(unit: PhysipyQuantity) -> float:
+    powers = unit.dimension.dim_dict
+    return float(powers.get("RAD", 0) + 2 * powers.get("SR", 0))
+
+
 def dimensionality(quantity_or_unit: PhysipyQuantity) -> Dict[str, int]:
     out = _empty_dimensionality_dict()
     for dim_symbol, exponent in quantity_or_unit.dimension.dim_dict.items():

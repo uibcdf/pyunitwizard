@@ -66,6 +66,7 @@ def _temporary_context(
         "default_form",
         "default_parser",
         "standards",
+        "standard_angle_powers",
         "dimensional_fundamental_standards",
         "dimensional_combinations_standards",
         "adimensional_standards",

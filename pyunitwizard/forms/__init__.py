@@ -49,6 +49,8 @@ dict_translate_quantity = {}  # This contains a sub-dictionary for each loaded l
 dict_translate_unit = {}  # This contains a sub-dictionary for each loaded library. Contains functions such as to_pint
 dict_convert = {}
 dict_dimensionality = {}
+# Radian exponent of an extracted unit. SI dimensionality stays seven-dimensional.
+dict_angle_power = {}
 dict_compatibility = {}
 
 _base_package = __name__.replace(".base", "")
@@ -93,6 +95,7 @@ def load_library(library: str) -> None:
         dict_translate_quantity[library] = {}
         dict_translate_unit[library] = {}
         dict_dimensionality[library] = api.dimensionality
+        dict_angle_power[library] = api._angle_power
         dict_compatibility[library] = api.compatibility
 
         dict_translate_quantity[library]["string"] = api.quantity_to_string
@@ -217,6 +220,7 @@ dict_convert["record"] = api.convert
 dict_translate_quantity["record"] = {}
 dict_translate_unit["record"] = {}
 dict_dimensionality["record"] = api.dimensionality
+dict_angle_power["record"] = api._angle_power
 dict_compatibility["record"] = api.compatibility
 
 del api

@@ -139,6 +139,11 @@ _dimensions_translator = {
 }
 
 
+def _angle_power(unit: AstropyUnitBase) -> float:
+    parts = unit.decompose(bases=astropy_units.si.bases)
+    return next((float(power) for base, power in zip(parts.bases, parts.powers) if base == astropy_units.rad), 0)
+
+
 def dimensionality(quantity_or_unit: Union[AstropyQuantity, AstropyUnitBase]) -> Dict[str, float]:
     """Return dimensional exponents for an Astropy quantity or unit.
 
@@ -157,6 +162,8 @@ def dimensionality(quantity_or_unit: Union[AstropyQuantity, AstropyUnitBase]) ->
     dimensionality_dict = {"[L]": 0, "[M]": 0, "[T]": 0, "[K]": 0, "[mol]": 0, "[A]": 0, "[Cd]": 0}
 
     for base, power in zip(decomposed.bases, decomposed.powers):
+        if base == astropy_units.rad:
+            continue
         key = _dimensions_translator.get(base.to_string())
         if key is None:
             raise ValueError(f"Unrecognized base unit: {base.to_string()} in {unit}")

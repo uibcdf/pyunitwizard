@@ -10,6 +10,7 @@ from .._private.exceptions import NotImplementedFormError
 from .._private.quantity_or_unit import QuantityOrUnit
 from .._private.smonitor.emitter import emit_probe_miss
 from ..forms import (
+    dict_angle_power,
     dict_dimensionality,
     dict_get_unit,
     dict_is_form,
@@ -25,7 +26,7 @@ if TYPE_CHECKING:  # pragma: no cover - circular import guard
 from smonitor import signal
 
 _TYPE_TO_FORM_CACHE: Dict[type, str] = {}
-_DIMENSIONALITY_CACHE: Dict[tuple[str, Any], Dict[str, int]] = {}
+_DIMENSIONALITY_CACHE: Dict[tuple[str, Any], tuple[Dict[str, int], float]] = {}
 
 # Whether a unit type can key a dict directly. This is a property of the type,
 # not of the runtime configuration, so unlike the caches above it is never
@@ -401,7 +402,12 @@ def get_dimensionality(quantity_or_unit: QuantityOrUnit) -> Dict[str, int]:
     >>> import pyunitwizard as puw
     >>> puw.get_dimensionality("1 nanometer")
     """
+    dimensions, _ = _dimensions_and_angle(quantity_or_unit)
+    return dimensions.copy()
 
+
+def _dimensions_and_angle(quantity_or_unit: QuantityOrUnit) -> tuple[Dict[str, int], float]:
+    """Return read-only SI exponents and the explicit radian power in one lookup."""
     from .conversion import convert
 
     if isinstance(quantity_or_unit, str):
@@ -411,26 +417,21 @@ def get_dimensionality(quantity_or_unit: QuantityOrUnit) -> Dict[str, int]:
             quantity_or_unit = convert(quantity_or_unit, to_type="unit")
 
     form = get_form(quantity_or_unit)
+    unit = unit_of(quantity_or_unit, form)
     # An external registry may define its own units. Inspect them in place
     # without retaining that registry or comparing its units with local ones.
     if _has_foreign_registry(quantity_or_unit, form):
-        return dict_dimensionality[form](quantity_or_unit)
+        return dict_dimensionality[form](unit), dict_angle_power[form](unit)
 
-    # The unit is only an ingredient of the cache key, so it is extracted
-    # through the form dispatch already resolved above. Routing this through
-    # the public `get_unit()` would re-enter `convert()` and resolve the same
-    # form twice more, and it would render the unit in the default form while
-    # the key states `form`.
-    unit = quantity_or_unit if dict_is_unit[form](quantity_or_unit) else dict_get_unit[form](quantity_or_unit)
     cache_key = (form, _cache_key_for_unit(unit))
-
     cached = _DIMENSIONALITY_CACHE.get(cache_key)
-    if cached is not None:
-        return cached.copy()
-
-    dim = dict_dimensionality[form](quantity_or_unit)
-    _DIMENSIONALITY_CACHE[cache_key] = dict(dim)
-    return dict(dim)
+    if cached is None:
+        # Records verify their payload on read. Other adapters can inspect
+        # the unit alone, without simplifying or rendering the measurements.
+        source = quantity_or_unit if form == "record" else unit
+        cached = dict_dimensionality[form](source), dict_angle_power[form](unit)
+        _DIMENSIONALITY_CACHE[cache_key] = cached
+    return cached
 
 
 @signal(tags=["introspection"])

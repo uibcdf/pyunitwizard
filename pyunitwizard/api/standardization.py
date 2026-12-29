@@ -14,12 +14,11 @@ from .._private.parsers import digest_parser
 from .._private.powers import normalized_power
 from .._private.quantity_or_unit import QuantityOrUnit, UnitLike
 from ..forms import dict_is_unit
-from .comparison import are_compatible
 from .conversion import convert
 from .introspection import (
+    _dimensions_and_angle,
     _has_foreign_registry,
     _target_unit_from_string,
-    get_dimensionality,
     get_form,
     unit_matches_target,
     unit_of,
@@ -50,7 +49,7 @@ def _matching_configured_standard(
 
     # The source unit is the same for every candidate, so it is extracted once
     # here instead of once per standard inside has_unit(). The candidate list
-    # is already deduplicated by dimensionality at configuration time.
+    # is already deduplicated by dimensions and angle at configuration time.
     source_unit = unit_of(quantity_or_unit, form_in)
 
     for standard_unit, dimensionality in kernel.canonical_standards:
@@ -113,22 +112,28 @@ def _standard_units_lstsq(
     return convert(output, to_form="string", to_type="unit")
 
 
-def _select_standard(
-    exponents: tuple[float, ...], quantity_or_unit: Optional[QuantityOrUnit]
-) -> UnitLike | _FractionalStandard:
+def _select_standard(exponents: tuple[float, ...], angle: Optional[float]) -> UnitLike | _FractionalStandard:
     """Choose the declared unit or derive one before resolving the output form."""
     dimensions = sum(abs(exponent) > kernel.DIMENSION_TOLERANCE for exponent in exponents)
     if dimensions == 0:
-        for name in kernel.adimensional_standards:
-            if quantity_or_unit is None or are_compatible(quantity_or_unit, name):
-                return name
-        raise NoStandardsError
-
-    fundamental = kernel.dimensional_fundamental_standards
-    candidates = fundamental if dimensions == 1 else kernel.dimensional_combinations_standards
+        candidates = kernel.adimensional_standards
+    elif dimensions == 1:
+        candidates = kernel.dimensional_fundamental_standards
+    else:
+        candidates = kernel.dimensional_combinations_standards
     for name, vector in candidates.items():
+        if angle is not None and abs(kernel.standard_angle_powers.get(name, 0) - angle) > kernel.DIMENSION_TOLERANCE:
+            continue
         if all(abs(a - b) <= kernel.DIMENSION_TOLERANCE for a, b in zip(exponents, vector)):
             return name
+
+    # An empty product would manufacture a ratio without a declared standard.
+    if dimensions == 0 and not angle:
+        raise NoStandardsError
+    if kernel.standard_angle_powers:
+        exponents += (angle or 0.0,)
+    elif angle:
+        raise NoStandardsError
 
     # The prepared rows are independent. A solution using only fundamental
     # units has zero coefficients on the additional rows.
@@ -160,7 +165,8 @@ def get_standard_units(
     quantity_or_unit : QuantityOrUnit, optional
         A quantity or unit whose dimensions take precedence over `dimensionality`.
     dimensionality : dict, optional
-        Dimension exponents. Omitted exponents are zero.
+        SI exponents. Omitted exponents are zero. Without a quantity or unit
+        there is no angular information, so the first direct match wins.
     form : str, optional
         Requested backend or ``"string"``. A direct compound match retains its
         configured representation when omitted. Other results use the default
@@ -188,28 +194,33 @@ def get_standard_units(
     'pint'
     """
 
+    angle = None
+    if quantity_or_unit is not None:
+        dimensionality, angle = _dimensions_and_angle(quantity_or_unit)
+    elif dimensionality is None:
+        dimensionality = {}
+    return _resolve_standard(dimensionality, angle, form, parser)
+
+
+def _resolve_standard(
+    dimensionality: dict, angle: Optional[float], form: Optional[str] = None, parser: Optional[str] = None
+) -> UnitLike:
+    """Resolve a policy from unit metadata, including already validated input."""
     implicit_form = form is None
     form = digest_form(form)
     parser = digest_parser(parser)
 
-    if quantity_or_unit is not None:
-        dimensionality = get_dimensionality(quantity_or_unit)
-    elif dimensionality is None:
-        dimensionality = {}
-
     # Cache the policy choice before any backend-specific conversion. A later
     # caller can request a different form without another scan or solve.
-    key = tuple(float(dimensionality.get(axis, 0)) for axis in kernel.order_fundamental_units)
-    # An all-zero vector cannot distinguish an angle from a ratio. Keep
-    # the compatibility check for these inputs even after a cached lookup.
-    if quantity_or_unit is not None and not any(key):
-        standard = _select_standard(key, quantity_or_unit)
-    else:
-        cache = kernel.standard_units_by_dimensionality_cache
-        standard = cache.get(key)
-        if standard is None:
-            standard = _select_standard(key, quantity_or_unit)
-            cache[key] = standard
+    exponents = tuple(float(dimensionality.get(axis, 0)) for axis in kernel.order_fundamental_units)
+    # A dimension-only request (None) and an observed ratio (0) may have
+    # different answers when the policy includes angular standards.
+    key = exponents + (angle,) if kernel.standard_angle_powers or angle else exponents
+    cache = kernel.standard_units_by_dimensionality_cache
+    standard = cache.get(key)
+    if standard is None:
+        standard = _select_standard(exponents, angle)
+        cache[key] = standard
 
     if isinstance(standard, _FractionalStandard):
         return standard.resolve(form, parser)

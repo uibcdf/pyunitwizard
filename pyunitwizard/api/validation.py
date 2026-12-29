@@ -9,7 +9,7 @@ from smonitor import signal
 
 from .comparison import _compatible_dimensionalities, are_equal
 from .extraction import get_unit, get_value
-from .introspection import get_dimensionality, has_unit, is_quantity, is_unit
+from .introspection import _dimensions_and_angle, get_dimensionality, has_unit, is_quantity, is_unit
 
 
 @signal(tags=["validation"])
@@ -149,7 +149,7 @@ def ensure_quantity(
     from .conversion import convert
     from .standardization import (
         _matching_configured_standard,
-        get_standard_units,
+        _resolve_standard,
         standardize,
     )
 
@@ -171,19 +171,21 @@ def ensure_quantity(
             if dimensionality is None or _compatible_dimensionalities(standard_dimensionality, dimensionality):
                 return value
 
-    if dimensionality is not None and not check(value, dimensionality=dimensionality):
-        raise ArgumentError(
-            argument="value",
-            value=value,
-            caller=caller,
-            message=f"expected a quantity with dimensionality {dimensionality}",
-        )
+    if dimensionality is not None:
+        actual, angle = _dimensions_and_angle(value)
+        if not _compatible_dimensionalities(actual, dimensionality):
+            raise ArgumentError(
+                argument="value",
+                value=value,
+                caller=caller,
+                message=f"expected a quantity with dimensionality {dimensionality}",
+            )
 
     if to_unit is not None:
         return standardize(value, to_unit=to_unit) if standardized else convert(value, to_unit=to_unit)
 
     if standardized and dimensionality is not None:
-        standard_unit = get_standard_units(dimensionality=dict(dimensionality))
+        standard_unit = _resolve_standard(actual, angle)
         return standardize(value, to_unit=standard_unit)
 
     return standardize(value) if standardized else value

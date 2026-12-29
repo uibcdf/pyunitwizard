@@ -33,3 +33,6 @@ submodules that feed configuration state back into the runtime kernel.
 - Avoid partial resets in new helpers. Instead, expose targeted convenience
   wrappers that call `reset()` and then apply any additional setup needed for a
   test scenario.
+- Keep `standard_angle_powers` with the configured policy on reset and context
+  restoration. It holds only nonzero radian exponents. Public SI mappings
+  retain their original seven axes.

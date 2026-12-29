@@ -97,6 +97,10 @@ with puw.context(default_form="pint", default_parser="pint"):
     assert puw.quantity("2", pq.nm) == puw.quantity(2.0, pq.nm)
 ```
 
+An explicit coefficient of one also identifies a measurement.
+`puw.standardize("1 degree/s")` retains the magnitude, while
+`"degree/s"` and `"1/s"` describe units.
+
 With `quantities` as the output form, use `"radian"` or `"degree"` for an
 angular standard. PyUnitWizard retains the named angle when the backend
 simplifies a measurement. To standardize ratios in the same context,
@@ -117,10 +121,42 @@ with puw.context(
     assert isclose(float(ratio.magnitude), 0.5)
 ```
 
-If you used earlier versions to construct quantities objects with a
-separate value and unit, verify scaled inputs against their original data.
-For example, a value supplied in nanometres could have been interpreted
-as metres.
+If you used versions before 0.29.7 to construct quantities objects from
+separate values and units, check the scale against the original data.
+Two nanometres could have become two metres. Through 0.29.7, a numeric
+string paired with `pq.nm` could also produce an area. Reconstruct affected
+measurements from the source values and units.
+
+## Angular standards
+
+From 0.29.8, implicit standardization preserves the power of an explicit
+angle. A ratio, a plane angle and a solid angle have the same seven SI
+exponents. For standard selection they carry zero, one and two powers of
+the radian respectively. This distinction also applies in compound units.
+
+```python
+from math import isclose, pi
+
+with puw.context(default_form="pint", default_parser="pint",
+                 standard_units=["Hz", "rad/s", "kJ/mol", "rad"]):
+    rate = puw.standardize("180 degree/s")
+    assert rate.units == puw.unit("rad/s")
+    assert isclose(rate.magnitude, pi)
+    assert puw.standardize("2 Hz").units == puw.unit("Hz")
+    stiffness = puw.standardize(puw.quantity(1.0, "kJ/mol/degree**2"))
+    assert stiffness.units == puw.unit("kJ/mol/rad**2")
+```
+
+Supply the quantity or unit to `get_standard_units()` to preserve that
+information. A dimensionality dictionary alone selects the first matching
+declaration. When no standard or combination can express the requested
+angular power, implicit standardization raises `NoStandardsError`.
+
+`are_compatible()` checks the angular power too. An explicit
+`convert(..., to_unit=...)` or `standardize(..., to_unit=...)` asks the
+backend to perform that conversion. Pint can accept a ratio as radians.
+Applications own any physical convention relating frequency to angular
+velocity. PyUnitWizard applies no implicit factor of 2π.
 
 Unit construction and `puw.convert(..., to_type="unit")` accept bare unit names
 with the Astropy parser, even though Astropy's quantity parser requires a numeric
@@ -156,7 +192,7 @@ For the rest of the session:
 
 ```python
 puw.configure.set_standard_units(["angstrom", "fs"])   # replace the whole set
-puw.configure.add_standard_units(["angstrom"])         # replace one dimensionality
+puw.configure.add_standard_units(["angstrom"])         # replace the length standard
 ```
 
 Both functions accept strings, lists, or tuples. An unsupported container type
@@ -164,8 +200,9 @@ raises `ValueError`. PyUnitWizard parses every entry and prepares the conversion
 matrices before replacing the active standards. If a unit is invalid, the
 previous standards, provenance and cached conversions remain available.
 
-When several standards share a physical dimension, the first declaration
-selects its output unit. When deriving speed, PyUnitWizard uses a length
+For equal SI dimensions and angular powers, the first declaration selects
+the output unit. Adding degrees replaces a radian standard while keeping
+a ratio standard. When deriving speed, PyUnitWizard uses a length
 standard in preference to an area or volume. An explicit area or volume
 standard still applies when you request that quantity directly.
 

@@ -87,7 +87,7 @@ def test_ensure_quantity_reuses_validated_dimensionality_for_standardization(
     def fail_if_called(_quantity):
         raise AssertionError("standardization must reuse validated dimensionality")
 
-    monkeypatch.setattr("pyunitwizard.api.standardization.get_dimensionality", fail_if_called)
+    monkeypatch.setattr("pyunitwizard.api.standardization._dimensions_and_angle", fail_if_called)
 
     result = puw.ensure_quantity(quantity, dimensionality={"[L]": 1})
 

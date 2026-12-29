@@ -148,7 +148,7 @@ def test_standardize_canonical_fast_path_does_not_recompute_dimensionality(
     def fail_if_called(_quantity):
         raise AssertionError("dimensionality lookup is forbidden on the fast path")
 
-    monkeypatch.setattr("pyunitwizard.api.standardization.get_dimensionality", fail_if_called)
+    monkeypatch.setattr("pyunitwizard.api.standardization._dimensions_and_angle", fail_if_called)
 
     assert puw.standardize(quantity) is quantity
 

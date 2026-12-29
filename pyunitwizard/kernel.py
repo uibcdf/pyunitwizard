@@ -17,6 +17,7 @@ def initialize() -> None:
     global default_form
     global default_parser
     global standards
+    global standard_angle_powers
     global dimensional_fundamental_standards
     global dimensional_combinations_standards
     global adimensional_standards
@@ -35,6 +36,7 @@ def initialize() -> None:
     default_form = None
     default_parser = None
     standards = {}
+    standard_angle_powers = {}
     dimensional_fundamental_standards = {}
     dimensional_combinations_standards = {}
     adimensional_standards = {}

@@ -40,7 +40,7 @@ failed validation and on cache hits.
 
 Build the standard-unit tables and matrices before replacing the active
 policy. Keep all direct matches and use the first declaration for equal
-dimensions. Derive units with one representative per axis, preferring a
+SI dimensions and angular powers. Derive units with one representative per axis, preferring a
 first power such as length over area. Add independent combinations to this
 basis and solve once per new dimensionality. Compound standards alone can
 supply a derived unit, such as force times speed for power.
@@ -71,6 +71,14 @@ For angular standards the adapter keeps the radian power of explicit
 angular factors alongside the native SI scale. This lets `180 degree`
 standardize to π radians while a percentage remains a ratio. Declare
 `"dimensionless"` alongside `"radian"` if the policy needs both.
+
+Each native adapter supplies `_angle_power(unit)` to `dict_angle_power`.
+The record adapter reads its canonical unit and strings are parsed before
+dispatch. Cache the radian exponent alongside the seven SI dimensions.
+Include the angular equation when deriving standards for an angular policy.
+Keep a dimension-only query distinct from a measured ratio. A lookup must
+avoid rendering array magnitudes. When classifying strings, preserve the
+coefficient in `1 degree/s` and the reciprocal unit spelling in `1/s`.
 
 Cache the selected standard independently of the requested output form.
 For a direct compound match, `get_standard_units()` retains the declaration

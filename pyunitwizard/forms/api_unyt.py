@@ -73,6 +73,10 @@ def is_unit(quantity_or_unit: Any) -> bool:
     return isinstance(quantity_or_unit, unyt_unit)
 
 
+def _angle_power(unit: unyt_unit) -> float:
+    return float(unit.dimensions.as_powers_dict().get(unyt.dimensions.angle, 0))
+
+
 def dimensionality(quantity_or_unit: Union[unyt_array, unyt_quantity, unyt_unit]) -> Dict[str, int]:
     """Returns the dimensionality of the quantity or unit.
 

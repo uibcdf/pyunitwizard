@@ -9,11 +9,9 @@ from smonitor import signal
 
 from .. import kernel
 from .._private.quantity_or_unit import QuantityLike, QuantityOrUnit
-from ..forms import dict_compatibility
 from .introspection import (
-    get_dimensionality,
+    _dimensions_and_angle,
     get_form,
-    is_dimensionless,
     is_quantity,
     is_unit,
 )
@@ -182,7 +180,8 @@ def are_compatible(
     quantity_or_unit_2: QuantityOrUnit,
 ) -> bool:
     """Check whether two quantities or units are compatible.
-    This means that they have the same dimensionalities.
+    Compatibility requires the same SI dimensions and explicit powers of
+    plane angle. A solid angle counts as two powers of a plane angle.
 
     Parameters
     ----------
@@ -198,33 +197,9 @@ def are_compatible(
         Whether the quantities or units are compatible.
     """
 
-    from .conversion import convert
-
-    if is_dimensionless(quantity_or_unit_1) and is_dimensionless(quantity_or_unit_2):
-        form1 = get_form(quantity_or_unit_1)
-        form2 = get_form(quantity_or_unit_2)
-
-        if form1 != form2:
-            # Compare in quantities when present. Rendering its native units
-            # as text can lose the distinction between angles and ratios.
-            if form1 == "quantities":
-                quantity_or_unit_1, quantity_or_unit_2 = quantity_or_unit_2, quantity_or_unit_1
-                form1, form2 = form2, form1
-            try:
-                tmp = convert(quantity_or_unit_1, to_form=form2)
-                is_compatible = dict_compatibility[form2](tmp, quantity_or_unit_2)
-            except Exception:
-                tmp = convert(quantity_or_unit_2, to_form=form1)
-                is_compatible = dict_compatibility[form1](tmp, quantity_or_unit_1)
-        else:
-            is_compatible = dict_compatibility[form1](quantity_or_unit_1, quantity_or_unit_2)
-    else:
-        dim1 = get_dimensionality(quantity_or_unit_1)
-        dim2 = get_dimensionality(quantity_or_unit_2)
-
-        is_compatible = _compatible_dimensionalities(dim1, dim2)
-
-    return is_compatible
+    dim1, angle1 = _dimensions_and_angle(quantity_or_unit_1)
+    dim2, angle2 = _dimensions_and_angle(quantity_or_unit_2)
+    return abs(angle1 - angle2) <= kernel.DIMENSION_TOLERANCE and _compatible_dimensionalities(dim1, dim2)
 
 
 def _compatible_dimensionalities(dim1: Dict[str, int], dim2: Dict[str, int]) -> bool:

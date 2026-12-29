@@ -35,6 +35,12 @@ def is_unit(quantity_or_unit: Any) -> bool:
     return False
 
 
+def _angle_power(unit: str) -> float:
+    from .api_pint import _angle_power as pint_angle_power
+
+    return pint_angle_power(_registry().Unit(unit))
+
+
 def dimensionality(quantity_or_unit: QuantityRecord) -> Dict[str, int]:
     """Dimensionality in PyUnitWizard notation."""
     from .api_pint import dimensionality as _pint_dimensionality

@@ -81,6 +81,7 @@ def reset() -> None:
     kernel.default_form = None
     kernel.default_parser = None
     kernel.standards = {}
+    kernel.standard_angle_powers = {}
     kernel.dimensional_fundamental_standards = {}
     kernel.dimensional_combinations_standards = {}
     kernel.adimensional_standards = {}
@@ -321,7 +322,7 @@ def set_standard_units(
     ----------
     standard_units : str or list/tuple of str
         Standard unit names used as normalization references. The first
-        declaration wins for equal dimensions. Derived units prefer a
+        declaration wins for equal dimensions and angular powers. Derived units prefer a
         first-power standard for each axis, such as length over area.
     provenance : str, optional
         Who is setting this policy, recorded so that :func:`report` can answer
@@ -348,23 +349,31 @@ def set_standard_units(
 
     import numpy as np
 
-    from pyunitwizard.api import convert, get_dimensionality
+    from pyunitwizard.api import convert
+    from pyunitwizard.api.introspection import _dimensions_and_angle
 
     # Prepare every unit and derived table before publishing the new policy.
     standards = {}
     resolved = {}
+    angle_powers = {}
+    for name in standard_units:
+        unit = convert(name, to_type="unit")
+        dim, angle = _dimensions_and_angle(unit)
+        resolved[name] = unit
+        standards[name] = dim.copy()
+        if angle:
+            angle_powers[name] = angle
+
     fundamental = {}
     representatives = {}
     combinations = {}
     adimensional = {}
+    basis_candidates = {}
+    basis_combinations = {}
     canonical = []
     seen = set()
 
-    for name in standard_units:
-        unit = convert(name, to_type="unit")
-        dim = get_dimensionality(unit)
-        resolved[name] = unit
-        standards[name] = dim
+    for name, dim in standards.items():
         key = tuple(dim[axis] for axis in kernel.order_fundamental_units)
         vector = np.array(key, dtype=float)
         axes = [i for i, exponent in enumerate(key) if abs(exponent) > kernel.DIMENSION_TOLERANCE]
@@ -372,21 +381,34 @@ def set_standard_units(
             adimensional[name] = vector
         elif len(axes) == 1:
             fundamental[name] = vector
+        else:
+            combinations[name] = vector
+
+        # Keep the public SI tables unchanged. An angular policy needs an
+        # extra equation so the solver cannot silently add or drop radians.
+        if angle_powers:
+            angle = angle_powers.get(name, 0)
+            if angle:
+                axes.append(len(key))
+            key += (angle,)
+            vector = np.array(key, dtype=float)
+        if len(axes) == 1:
+            basis_candidates[name] = vector
             # Retain every direct match, but derive with one row per axis.
             # Prefer length over area or volume, then keep declaration order.
             axis = axes[0]
             previous = representatives.get(axis)
-            if previous is None or (key[axis] == 1 and fundamental[previous][axis] != 1):
+            if previous is None or (key[axis] == 1 and basis_candidates[previous][axis] != 1):
                 representatives[axis] = name
-        else:
-            combinations[name] = vector
+        elif axes:
+            basis_combinations[name] = vector
 
         if key not in seen:
             seen.add(key)
             canonical.append((name, dim))
 
-    independent = {name: fundamental[name] for name in representatives.values()}
-    basis = _extend_standard_basis(independent, combinations)
+    independent = {name: basis_candidates[name] for name in representatives.values()}
+    basis = _extend_standard_basis(independent, basis_combinations)
 
     def prepare_matrix(entries):
         if not entries:
@@ -397,6 +419,7 @@ def set_standard_units(
     basis_matrix, basis_units = prepare_matrix(basis)
 
     kernel.standards = standards
+    kernel.standard_angle_powers = angle_powers
     kernel.dimensional_fundamental_standards = fundamental
     kernel.dimensional_combinations_standards = combinations
     kernel.adimensional_standards = adimensional
@@ -423,7 +446,7 @@ def _extend_standard_basis(fundamental, combinations):
     # complete. Prefer simpler units, then declaration order for ties.
     rank = len(basis)  # One representative per distinct axis.
     for name in sorted(combinations, key=lambda key: np.count_nonzero(combinations[key])):
-        if rank == len(kernel.order_fundamental_units):
+        if rank == len(combinations[name]):
             break
         vector = combinations[name]
         if np.linalg.matrix_rank([*basis.values(), vector]) > rank:
@@ -438,7 +461,7 @@ def add_standard_units(
     """Add or replace standard units without discarding the full existing set.
 
     Each incoming unit is matched against the current standards by
-    dimensionality.  Any existing standard that shares its dimensionality
+    dimensionality and angular power. Any existing standard that shares both
     with an incoming unit is replaced; all other existing standards are
     preserved.  Calling this function is equivalent to calling
     ``set_standard_units`` with a merged list, but avoids the need to
@@ -469,19 +492,18 @@ def add_standard_units(
 
     import numpy as np
 
-    from pyunitwizard.api import convert, get_dimensionality
+    from pyunitwizard.api import convert
+    from pyunitwizard.api.introspection import _dimensions_and_angle
 
-    # Compute dimensionality arrays for each incoming unit
-    new_dim_arrays = []
-    for unit in standard_units:
-        dim = get_dimensionality(convert(unit, to_type="unit"))
-        dim_array = np.array([dim[ii] for ii in kernel.order_fundamental_units], dtype=float)
-        new_dim_arrays.append(dim_array)
+    def vector(dim, angle):
+        return np.array([*(dim[axis] for axis in kernel.order_fundamental_units), angle], dtype=float)
+
+    new_dim_arrays = [vector(*_dimensions_and_angle(convert(name, to_type="unit"))) for name in standard_units]
 
     # Keep existing standards whose dimensionality is not covered by any new unit
     surviving = []
     for existing_unit, existing_dim in kernel.standards.items():
-        existing_array = np.array([existing_dim[ii] for ii in kernel.order_fundamental_units], dtype=float)
+        existing_array = vector(existing_dim, kernel.standard_angle_powers.get(existing_unit, 0))
         superseded = any(
             np.allclose(existing_array, new_array, rtol=0, atol=kernel.DIMENSION_TOLERANCE)
             for new_array in new_dim_arrays

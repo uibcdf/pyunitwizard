@@ -214,6 +214,13 @@ _dimensions_translator = {
 }
 
 
+def _angle_power(unit: pint.Unit) -> float:
+    # Resolve aliases and scaled factors in their own registry. The root
+    # unit of a steradian is radian squared, even though both are SI ratios.
+    _, roots = unit._REGISTRY.get_root_units(unit)
+    return float(roots._units.get("radian", 0))
+
+
 def dimensionality(quantity_or_unit: Union[pint.Quantity, pint.Unit]) -> Dict[str, int]:
     """Returns the dimensionality of the quantity or unit.
 
