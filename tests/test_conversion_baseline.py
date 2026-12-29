@@ -24,5 +24,12 @@ print(json.dumps(benchmark['run_baseline'](iterations=1, repeats=1)))
     )
     report = json.loads(completed.stdout)
     assert report["python"] == platform.python_version()
-    assert report["results"]
+    assert {
+        "standardize_canonical",
+        "ensure_canonical_length",
+        "get_value_pm_int64_to_nm",
+        "get_value_pm_float64_to_nm",
+        "configure_standard_units",
+    } <= report["results"].keys()
+    assert report["policy_iterations"] == 1
     assert report["results"].keys() == report["results_telemetry_disabled"].keys()

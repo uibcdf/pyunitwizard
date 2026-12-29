@@ -8,6 +8,7 @@ from statistics import median
 from time import perf_counter
 from typing import Callable, Dict, Iterator, List
 
+import numpy as np
 import smonitor
 
 import pyunitwizard as puw
@@ -71,11 +72,16 @@ def run_baseline(iterations: int = 5000, repeats: int = 5) -> Dict[str, object]:
     puw.configure.load_library(["pint"])
     puw.configure.set_default_form("pint")
     puw.configure.set_default_parser("pint")
-    puw.configure.set_standard_units(["nanometer", "picosecond", "kilocalorie", "mole"])
+    standards = ["nanometer", "picosecond", "kilocalorie", "mole"]
+    puw.configure.set_standard_units(standards)
 
     quantity = puw.quantity(1.0, "nanometer")
     quantity_si = puw.quantity(1.0, "meter")
     unit = puw.unit("nanometer", form="pint")
+    length = {"[L]": 1}
+    distances = np.arange(128, 384, dtype=np.int64)
+    integers = puw.quantity(distances, "pm")
+    floats = puw.quantity(distances.astype(np.float64), "pm")
 
     benchmarks: Dict[str, Callable[[], None]] = {
         "convert_nm_to_angstrom": lambda: puw.convert(quantity, to_unit="angstrom"),
@@ -87,18 +93,33 @@ def run_baseline(iterations: int = 5000, repeats: int = 5) -> Dict[str, object]:
         "get_dimensionality_quantity": lambda: puw.get_dimensionality(quantity),
         "get_dimensionality_unit": lambda: puw.get_dimensionality(unit),
         "standardize_meter_quantity": lambda: puw.standardize(quantity_si),
+        "standardize_canonical": lambda: puw.standardize(quantity),
+        "ensure_canonical_length": lambda: puw.ensure_quantity(quantity, dimensionality=length),
+        "get_value_pm_int64_to_nm": lambda: puw.get_value(integers, to_unit="nm"),
+        "get_value_pm_float64_to_nm": lambda: puw.get_value(floats, to_unit="nm"),
     }
 
-    with _telemetry(enabled=True):
-        results = _measure(benchmarks, iterations, repeats)
+    # Rebuilding the policy invalidates the standard-unit cache. Time this
+    # separately, after steady-state lookups, with a smaller iteration count.
+    policy_iterations = max(1, iterations // 10)
+    setup = {"configure_standard_units": lambda: puw.configure.set_standard_units(standards)}
 
-    with _telemetry(enabled=False):
-        results_telemetry_disabled = _measure(benchmarks, iterations, repeats)
+    def measure(enabled: bool) -> Dict[str, Dict[str, float]]:
+        with _telemetry(enabled=enabled):
+            for func in benchmarks.values():
+                func()
+            timings = _measure(benchmarks, iterations, repeats)
+            timings.update(_measure(setup, policy_iterations, repeats))
+            return timings
+
+    results = measure(True)
+    results_telemetry_disabled = measure(False)
 
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "python": platform.python_version(),
         "iterations": iterations,
+        "policy_iterations": policy_iterations,
         "repeats": repeats,
         # Read from installed distribution metadata. For a development
         # checkout this reports the last install, not the working tree, so
