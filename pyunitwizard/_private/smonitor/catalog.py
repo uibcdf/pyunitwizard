@@ -122,7 +122,7 @@ CODES = {
     "PUW-ERR-UNIT-001": {
         "title": "Incompatible named unit definition",
         "user_message": "Unit '{unit}' in '{form}' has an incompatible physical definition.",
-        "user_hint": "Use the thermochemical calorie (4.184 joules) or convert explicitly to joules. Docs: {doc_url}",
+        "user_hint": "Check the unit scale or convert the measurement to a supported unit first. Docs: {doc_url}",
         "dev_message": "Named unit '{unit}' disagrees with the translator's physical meaning in '{form}'.",
         "dev_hint": "Inspect source and destination unit definitions before translating. Docs: {doc_url}",
     },

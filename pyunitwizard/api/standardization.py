@@ -200,11 +200,16 @@ def get_standard_units(
     # Cache the policy choice before any backend-specific conversion. A later
     # caller can request a different form without another scan or solve.
     key = tuple(float(dimensionality.get(axis, 0)) for axis in kernel.order_fundamental_units)
-    cache = kernel.standard_units_by_dimensionality_cache
-    standard = cache.get(key)
-    if standard is None:
+    # An all-zero vector cannot distinguish an angle from a ratio. Keep
+    # the compatibility check for these inputs even after a cached lookup.
+    if quantity_or_unit is not None and not any(key):
         standard = _select_standard(key, quantity_or_unit)
-        cache[key] = standard
+    else:
+        cache = kernel.standard_units_by_dimensionality_cache
+        standard = cache.get(key)
+        if standard is None:
+            standard = _select_standard(key, quantity_or_unit)
+            cache[key] = standard
 
     if isinstance(standard, _FractionalStandard):
         return standard.resolve(form, parser)

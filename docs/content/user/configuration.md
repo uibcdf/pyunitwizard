@@ -87,6 +87,26 @@ back = puw.convert(distance, to_form="pint", to_unit="nm", parser="pint")
 assert abs(back.magnitude - 2.0) < 1e-12
 ```
 
+With `quantities` as the output form, use `"radian"` or `"degree"` for an
+angular standard. PyUnitWizard retains the named angle when the backend
+simplifies a measurement. To standardize ratios in the same context,
+include `"dimensionless"` as a separate standard.
+
+```python
+from math import isclose, pi
+
+with puw.context(
+    default_form="quantities", default_parser="pint",
+    standard_units=["nm", "ps", "radian", "dimensionless"],
+):
+    angle = puw.standardize(puw.quantity(180.0, "degree"))
+    assert puw.has_unit(angle, "radian")
+    assert isclose(float(angle.magnitude), pi)
+    ratio = puw.standardize(puw.quantity(50.0, "percent"))
+    assert puw.has_unit(ratio, "dimensionless")
+    assert isclose(float(ratio.magnitude), 0.5)
+```
+
 If you used earlier versions to construct quantities objects with a
 separate value and unit, verify scaled inputs against their original data.
 For example, a value supplied in nanometres could have been interpreted

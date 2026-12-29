@@ -14,6 +14,8 @@ except Exception as exc:  # pragma: no cover - optional dependency
 form_name = "quantities"
 parser = False
 
+_PLANE_ANGLES = (pq.rad, pq.deg, pq.mrad, pq.urad, pq.turn, pq.grad, pq.arcmin, pq.arcsec)
+
 
 def _is_quantity_obj(obj: Any) -> bool:
     return isinstance(obj, QuantitiesQuantity)
@@ -40,6 +42,8 @@ def dimensionality(quantity_or_unit: QuantitiesQuantity) -> Dict[str, int]:
 
 
 def compatibility(quantity_or_unit_1: QuantitiesQuantity, quantity_or_unit_2: QuantitiesQuantity) -> bool:
+    if _angle_power(quantity_or_unit_1) != _angle_power(quantity_or_unit_2):
+        return False
     return dimensionality(quantity_or_unit_1) == dimensionality(quantity_or_unit_2)
 
 
@@ -98,14 +102,37 @@ def unit_to_string(unit: QuantitiesQuantity) -> str:
     return str(unit.dimensionality)
 
 
+def _angle_power(value: QuantitiesQuantity) -> float:
+    # Native equality treats a radian as one dimensionless unit. Only count
+    # explicit angular factors, before simplification removes their names.
+    power = 0
+    for factor, exponent in value.dimensionality.items():
+        if factor is pq.sr:
+            power += 2 * exponent
+        elif any(factor is angle for angle in _PLANE_ANGLES):
+            power += exponent
+    return power
+
+
+def _simplified_to_pint(value: QuantitiesQuantity):
+    from .api_pint import ureg
+
+    simplified = value.simplified
+    unit = ureg.Unit(str(simplified.dimensionality))
+    power = _angle_power(value)
+    if power:
+        # The magnitude already includes the conversion from degrees.
+        unit *= ureg.radian**power
+    return ureg.Quantity(simplified.magnitude, unit)
+
+
 def quantity_to_pint(quantity_or_unit: QuantitiesQuantity):
     from .api_pint import make_quantity as make_pint_quantity
 
     if is_unit(quantity_or_unit):
         return make_pint_quantity(1.0, unit_to_string(quantity_or_unit))
 
-    simplified = quantity_or_unit.simplified
-    return make_pint_quantity(simplified.magnitude, str(simplified.dimensionality))
+    return _simplified_to_pint(quantity_or_unit)
 
 
 def unit_to_pint(unit: QuantitiesQuantity):
@@ -121,7 +148,7 @@ def _matching_unit(unit):
     result = None
     for name, power in unit._units.items():
         factor = getattr(pq, name, None)
-        if not isinstance(factor, UnitQuantity):
+        if not isinstance(factor, UnitQuantity) or factor is pq.dimensionless:
             return None
         if power != 1:
             factor = factor**power
@@ -129,9 +156,8 @@ def _matching_unit(unit):
     if result is None:
         return pq.dimensionless
 
-    simplified = result.simplified
     reference = ureg.Quantity(1.0, unit).to_base_units()
-    native = ureg.Quantity(simplified.magnitude, str(simplified.dimensionality)).to_base_units()
+    native = _simplified_to_pint(result).to_base_units()
     if reference.units == native.units and isclose(reference.magnitude, native.magnitude, rel_tol=1e-12):
         return result
     return None

@@ -205,6 +205,11 @@ def are_compatible(
         form2 = get_form(quantity_or_unit_2)
 
         if form1 != form2:
+            # Compare in quantities when present. Rendering its native units
+            # as text can lose the distinction between angles and ratios.
+            if form1 == "quantities":
+                quantity_or_unit_1, quantity_or_unit_2 = quantity_or_unit_2, quantity_or_unit_1
+                form1, form2 = form2, form1
             try:
                 tmp = convert(quantity_or_unit_1, to_form=form2)
                 is_compatible = dict_compatibility[form2](tmp, quantity_or_unit_2)

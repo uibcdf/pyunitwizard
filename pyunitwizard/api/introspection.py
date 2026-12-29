@@ -363,6 +363,11 @@ def unit_matches_target(
         if target_form != form:
             target_unit = dict_translate_unit[target_form][form](target_unit)
 
+    if form == "quantities":
+        # Native equality can rescale units and even equate radians with
+        # ratios. Exact matches require the original factors and exponents.
+        return source_unit.dimensionality == target_unit.dimensionality
+
     try:
         comparison = source_unit == target_unit
         return bool(comparison)

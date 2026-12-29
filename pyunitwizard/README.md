@@ -64,6 +64,10 @@ even for a one-element vector.
 Check native unit scales against Pint before construction. The adapter can
 rescale a measurement to SI when no native unit is available. A bare unit
 without an equivalent representation raises `UnitDefinitionError`.
+For angular standards the adapter keeps the radian power of explicit
+angular factors alongside the native SI scale. This lets `180 degree`
+standardize to π radians while a percentage remains a ratio. Declare
+`"dimensionless"` alongside `"radian"` if the policy needs both.
 
 Cache the selected standard independently of the requested output form.
 For a direct compound match, `get_standard_units()` retains the declaration

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 import pyunitwizard as puw
-from pyunitwizard._private.exceptions import LibraryWithoutParserError, UnitDefinitionError
+from pyunitwizard._private.exceptions import LibraryWithoutParserError, NoStandardsError, UnitDefinitionError
 from tests.helpers import loaded_libraries
 
 pq = pytest.importorskip("quantities")
@@ -63,6 +63,106 @@ def test_quantities_refuses_a_bare_unit_that_would_lose_its_scale():
             puw.unit("kcal/mol", form="quantities")
         with pytest.raises(UnitDefinitionError):
             puw.convert(puw.unit("kcal/mol"), to_form="quantities")
+
+
+@pytest.mark.parametrize(
+    ("name", "native"),
+    [("radian", pq.rad), ("rad", pq.rad), ("degree", pq.deg), ("deg", pq.deg), ("degree/s", pq.deg / pq.s)],
+)
+def test_quantities_bare_angle_keeps_its_native_factors(name, native):
+    with puw.context(default_form="pint", default_parser="pint"):
+        for unit in (puw.unit(name, form="quantities"), puw.convert(puw.unit(name), to_form="quantities")):
+            assert puw.is_unit(unit)
+            assert unit.dimensionality == native.dimensionality
+            assert puw.convert(unit, to_form="pint", to_type="unit") == puw.unit(name)
+
+
+@pytest.mark.parametrize(
+    ("standard", "source", "expected"),
+    [("radian", 180.0 * pq.deg, np.pi * pq.rad), ("degree", np.pi * pq.rad, 180.0 * pq.deg)],
+)
+def test_quantities_angle_context(standard, source, expected):
+    with puw.context(default_form="quantities", default_parser="pint", standard_units=["nm", "ps", standard]):
+        assert puw.get_standard_units(source).dimensionality == expected.dimensionality
+        native = pq.deg if standard == "radian" else pq.rad
+        assert puw.standardize(native).dimensionality == expected.dimensionality
+        result = puw.standardize(source)
+        assert result.dimensionality == expected.dimensionality
+        assert result.magnitude == pytest.approx(expected.magnitude)
+        assert puw.convert(result, to_form="pint", to_unit="radian").magnitude == pytest.approx(np.pi)
+
+
+def test_quantities_angle_measurements_keep_radians_on_return_to_pint():
+    with puw.context(default_form="pint", default_parser="pint"):
+        angles = puw.quantity([0.0, 90.0, 180.0], "degree", form="quantities")
+        assert angles.dimensionality == pq.deg.dimensionality
+        result = puw.convert(angles, to_form="pint")
+        assert result.units == puw.unit("radian")
+        np.testing.assert_allclose(result.magnitude, [0, np.pi / 2, np.pi])
+        ratio = puw.convert(1.0 * pq.dimensionless, to_form="pint")
+        assert ratio.units == puw.unit("dimensionless")
+
+
+@pytest.mark.parametrize(
+    ("native", "radians"),
+    [
+        (pq.mrad, 1e-3),
+        (pq.urad, 1e-6),
+        (pq.turn, 2 * np.pi),
+        (pq.grad, np.pi / 200),
+        (pq.arcmin, np.pi / 10800),
+        (pq.arcsec, np.pi / 648000),
+    ],
+)
+def test_quantities_native_plane_angles_remain_angles(native, radians):
+    with puw.context(default_form="quantities", default_parser="pint", standard_units=["dimensionless", "radian"]):
+        result = puw.standardize(1.0 * native)
+        assert result.dimensionality == pq.rad.dimensionality
+        assert result.magnitude == pytest.approx(radians)
+
+
+def test_quantities_solid_angle_preserves_its_radian_power():
+    with puw.context(default_form="pint", default_parser="pint"):
+        assert not puw.are_compatible(pq.sr, pq.rad)
+        assert not puw.are_compatible(pq.sr, pq.dimensionless)
+        assert puw.convert(2 * pq.sr, to_form="pint").units == puw.unit("radian**2")
+
+
+def test_quantities_angle_standard_does_not_relabel_ratios():
+    with puw.context(default_form="quantities", default_parser="pint", standard_units=["radian"]):
+        puw.get_standard_units(1.0 * pq.deg)
+        for ratio in (1.0 * pq.dimensionless, 50 * pq.percent):
+            assert puw.has_unit(ratio, "radian") is False
+            assert not puw.are_compatible(ratio, pq.rad)
+            with pytest.raises(NoStandardsError):
+                puw.standardize(ratio)
+
+
+def test_quantities_angles_compare_symmetrically_across_forms():
+    with puw.context(default_form="pint", default_parser="pint"):
+        for angle in ("radian", puw.unit("radian")):
+            assert puw.are_compatible(pq.deg, angle)
+            assert puw.are_compatible(angle, pq.deg)
+            assert not puw.are_compatible(50 * pq.percent, angle)
+            assert not puw.are_compatible(angle, 50 * pq.percent)
+
+
+@pytest.mark.parametrize("standards", [["radian", "dimensionless"], ["dimensionless", "radian"]])
+def test_quantities_ratio_and_angle_standards_use_separate_choices(standards):
+    with puw.context(default_form="quantities", default_parser="pint", standard_units=standards):
+        for value, target in [(180 * pq.deg, pq.rad), (50 * pq.percent, pq.dimensionless), (90 * pq.deg, pq.rad)]:
+            assert puw.get_standard_units(value).dimensionality == target.dimensionality
+
+
+@pytest.mark.parametrize(("name", "wrong"), [("radian", pq.dimensionless), ("degree", pq.rad)])
+def test_quantities_rejects_conflicting_angle_definitions(monkeypatch, name, wrong):
+    with puw.context(default_form="pint", default_parser="pint"):
+        monkeypatch.setattr(pq, name, wrong)
+        with pytest.raises(UnitDefinitionError) as error:
+            puw.convert(puw.unit(name), to_form="quantities", to_type="unit")
+        assert name in str(error.value)
+        assert "calorie" not in str(error.value)
+        assert "joule" not in str(error.value)
 
 
 @pytest.mark.parametrize("standards", [["nm**3"], ["liter"], ["kg", "kg/m**3"]])
