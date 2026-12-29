@@ -373,6 +373,11 @@ def quantity_to_pint(quantity: openmm_unit.Quantity):
         # OpenMM "dalton" ([M]/[mol]) -> Pint "dalton" ([M])
         return make_pint_quantity(value, "dalton")
 
+    factors = list(unit.iter_base_or_scaled_units())
+    if any(not float(power).is_integer() for _, power in factors):
+        from .api_pint import _power_expression
+
+        return make_pint_quantity(value, _power_expression((base.name, power) for base, power in factors))
     return make_pint_quantity(value, str(unit))
 
 

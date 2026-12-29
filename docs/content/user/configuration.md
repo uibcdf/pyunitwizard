@@ -156,6 +156,10 @@ power. Use `puw.get_standard_units(length, form="string")` with a Pint parser
 to obtain a label you can read back at full precision. A backend's display
 may shorten the exponent.
 
+You can also pass the resulting unit or quantity directly between Pint
+and OpenMM, Astropy or OpenFF Units. The translators retain the exponent
+when returning a litre root to Pint.
+
 You can also use compound standards alone. Force times speed gives power,
 so newtons and metres per second suffice to standardize kilowatts.
 

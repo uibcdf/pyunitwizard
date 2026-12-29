@@ -359,6 +359,23 @@ def test_liter_root_is_evaluated_in_the_requested_backend(form):
             assert puw.get_value(result, to_unit="m") == pytest.approx(1.0)
 
 
+@pytest.mark.parametrize("form", ["openmm.unit", "astropy.units", "openff.units", "unyt"])
+def test_fractional_standard_returns_to_pint_with_its_original_dimension(form):
+    pytest.importorskip(form)
+    with puw.context(default_form=form, default_parser="pint", standard_units=["liter", "s"]):
+        for name in ("m", "m/s"):
+            source = puw.unit(name, form=form)
+            result = puw.standardize(source)
+            back = puw.convert(result, to_form="pint", to_type="unit")
+            assert puw.get_dimensionality(back) == puw.get_dimensionality(source)
+            restored = puw.convert(back, to_form=form, to_type="unit")
+            assert puw.get_dimensionality(restored) == puw.get_dimensionality(source)
+            for values in (1.0, np.array([0.0, 1.0, -2.0])):
+                quantity = puw.quantity(values, name, form=form)
+                converted = puw.convert(puw.standardize(quantity), to_form="pint", to_unit=name)
+                np.testing.assert_allclose(converted.magnitude, values, rtol=1e-12)
+
+
 def test_fractional_power_with_an_independent_time_standard():
     with puw.context(default_form="pint", default_parser="pint", standard_units=["nm**3", "ps"]):
         speed = puw.quantity(np.array([0, 1000, -2000]), "pm/ps")

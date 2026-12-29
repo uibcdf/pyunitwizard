@@ -174,7 +174,7 @@ def normalize_registry(
         return quantity_or_unit
 
     source_unit = quantity_or_unit.units if is_quantity(quantity_or_unit) else quantity_or_unit
-    unit_name = str(source_unit)
+    unit_name = unit_to_string(source_unit)
     try:
         target_unit = destination.Unit(unit_name)
         source_zero = quantity_or_unit._REGISTRY.Quantity(0, source_unit).to_base_units()
@@ -477,12 +477,17 @@ def string_to_unit(string: str) -> pint.Unit:
 # To string
 
 
+def _power_expression(factors) -> str:
+    """Write the actual powers of a unit product in Pint syntax."""
+    return " * ".join(name if p == 1 else f"({name}) ** {float(p)!r}" for name, p in factors)
+
+
 def _precise_unit_text(unit_or_quantity) -> Optional[str]:
     """Use round-trippable exponents when Pint's display would shorten them."""
     powers = unit_or_quantity._units
     if all(float(p).is_integer() or float(f"{float(p):g}") == p for p in powers.values()):
         return None
-    return " * ".join(name if p == 1 else f"{name} ** {float(p)!r}" for name, p in powers.items())
+    return _power_expression(powers.items())
 
 
 def quantity_to_string(quantity_or_item) -> str:
@@ -552,8 +557,6 @@ def quantity_to_openmm_unit(quantity: pint.Quantity):
     openmm_unit.Quantity
         The quantity.
     """
-    from pint.util import ParserHelper as PintParserHelper
-
     try:
         import openmm.unit as openmm_unit
     except ImportError:
@@ -561,9 +564,8 @@ def quantity_to_openmm_unit(quantity: pint.Quantity):
 
     value = quantity.magnitude
 
-    pint_parser = PintParserHelper.from_string(quantity.units.__str__())
     tmp_quantity = 1
-    for unit_name, exponent in pint_parser.items():
+    for unit_name, exponent in quantity._units.items():
         if unit_name == "unified_atomic_mass_unit":
             unit_name = "amu"
         tmp_quantity *= getattr(openmm_unit, unit_name) ** exponent
@@ -714,6 +716,13 @@ def quantity_to_astropy_units(quantity: pint.Quantity):
                     raise UnitDefinitionError(unit=name, form="pint")
 
     value = get_value(quantity)
+    if any(not float(power).is_integer() for power in quantity._units.values()):
+        # Astropy expects its own syntax for roots. Translate each base
+        # before applying the power, after the calorie checks above.
+        astropy_unit = parse_astropy_unit("")
+        for name, power in quantity._units.items():
+            astropy_unit *= parse_astropy_unit(name) ** power
+        return make_astropy_quantity(value, astropy_unit)
     unit_name = unit_to_string(get_unit(quantity))
 
     return make_astropy_quantity(value, unit_name)

@@ -379,6 +379,14 @@ def quantity_to_pint(quantity: AstropyQuantity):
     value = get_value(quantity)
     unit = get_unit(quantity)
     _check_calorie_definition(unit)
+    if unit.scale == 1 and any(not float(power).is_integer() for power in unit.powers):
+        from .api_pint import _power_expression
+
+        factors = (
+            ("angstrom" if base == astropy_units.angstrom else base.to_string(), power)
+            for base, power in zip(unit.bases, unit.powers)
+        )
+        return make_pint_quantity(value, _power_expression(factors))
     # Astropy's canonical spelling is capitalized; Pint uses the lowercase name.
     unit_name = "angstrom" if unit == astropy_units.angstrom else unit_to_string(unit)
     return make_pint_quantity(value, unit_name)

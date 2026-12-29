@@ -51,6 +51,9 @@ Use the same absolute tolerance for exponent matching, policy updates and
 solver residuals. Preserve the full exponent in Pint text when display
 rounding would change the unit.
 
+The OpenMM and Astropy bridges transfer fractional powers from the unit's
+factors. OpenFF uses the same precise Pint expression for registry checks.
+
 The Physipy bridge reads Pint factors and preserves the corresponding SI
 scales, including angstrom and litre. It uses the Pint parser for strings
 and translates roots using symbolic powers.
