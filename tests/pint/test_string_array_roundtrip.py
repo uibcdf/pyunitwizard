@@ -14,6 +14,7 @@ def test_fractional_unit_power_survives_string_roundtrip(values):
         text = puw.convert(puw.quantity(values, unit), to_form="string")
         restored = puw.quantity(text)
         assert restored.units == unit
+        np.testing.assert_array_equal(restored.magnitude, values)
         np.testing.assert_allclose(restored.to("m/s").magnitude, values / 10)
 
 

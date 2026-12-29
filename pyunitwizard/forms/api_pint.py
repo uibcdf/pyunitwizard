@@ -508,7 +508,8 @@ def quantity_to_string(quantity_or_item) -> str:
         return str(quantity_or_item)
     if isinstance(quantity_or_item, pint.Unit):
         return unit
-    return f"{quantity_or_item.magnitude} {unit}"
+    # Pint 0.26 can parse "10 (liter) ** p" as "(10 * liter) ** p".
+    return f"{quantity_or_item.magnitude} * {unit}"
 
 
 def unit_to_string(unit_or_item) -> str:
