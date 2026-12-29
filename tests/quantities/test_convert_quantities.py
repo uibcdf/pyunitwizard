@@ -8,6 +8,17 @@ from tests.helpers import loaded_libraries
 pq = pytest.importorskip("quantities")
 
 
+@pytest.mark.parametrize("form", ["pint", "quantities"])
+@pytest.mark.parametrize("native", [pq.nm, pq.s, pq.K, pq.deg], ids=["length", "time", "temperature", "angle"])
+def test_numeric_text_with_native_unit_matches_numeric_value(form, native):
+    with puw.context(default_form=form, default_parser="pint"):
+        actual = puw.quantity("2", native)
+        expected = puw.quantity(2.0, native)
+        assert puw.get_form(actual) == form
+        assert puw.has_unit(actual, puw.get_unit(expected))
+        assert actual.magnitude == expected.magnitude
+
+
 @pytest.mark.parametrize("value", [1.0, np.nextafter(1.0, 2.0), np.array([1.0]), np.array([2.0])])
 def test_quantities_magnitude_one_is_a_measurement(value):
     with loaded_libraries(["pint", "quantities"]):

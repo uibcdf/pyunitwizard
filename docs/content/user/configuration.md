@@ -87,6 +87,16 @@ back = puw.convert(distance, to_form="pint", to_unit="nm", parser="pint")
 assert abs(back.magnitude - 2.0) < 1e-12
 ```
 
+When reading a numeric field from a text file, you can pair it with a
+native unit. Both calls below produce a length of two nanometres.
+
+```python
+import quantities as pq
+
+with puw.context(default_form="pint", default_parser="pint"):
+    assert puw.quantity("2", pq.nm) == puw.quantity(2.0, pq.nm)
+```
+
 With `quantities` as the output form, use `"radian"` or `"degree"` for an
 angular standard. PyUnitWizard retains the named angle when the backend
 simplifies a measurement. To standardize ratios in the same context,

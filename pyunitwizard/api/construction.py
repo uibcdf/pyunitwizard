@@ -21,7 +21,7 @@ from .introspection import get_form, is_quantity, is_unit
 
 @signal(tags=["construction"])
 def quantity(
-    value: Union[int, float, ArrayLike],
+    value: Union[int, float, str, ArrayLike],
     unit: Optional[UnitLike] = None,
     form: Optional[str] = None,
     parser: Optional[str] = None,
@@ -31,8 +31,9 @@ def quantity(
 
     Parameters
     ----------
-    value : int, float or arraylike
-        The value of the quantity. Can be a scalar or an array like type.
+    value : int, float, str or arraylike
+        A magnitude or a complete quantity expression. Numeric text can
+        also be paired with a separate unit.
 
     unit : UnitLike
         Unit in of the quantity in any of the accepted form.
@@ -84,7 +85,9 @@ def quantity(
         elif type(unit) is str:
             output = convert(value + " " + unit, to_form=form, parser=parser)
         elif is_unit(unit):
-            unit = convert(unit, to_form="string", parser=parser)
+            # A native quantity display may include both the symbol and its
+            # long name, which a parser would multiply together.
+            unit = convert(unit, to_form="string", parser=parser, to_type="unit")
             output = convert(value + " " + unit, to_form=form, parser=parser)
     else:
         if unit is None:
