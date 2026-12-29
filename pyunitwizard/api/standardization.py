@@ -59,8 +59,8 @@ def _matching_configured_standard(
     return None
 
 
-class _FractionalStandard(NamedTuple):
-    """Keep the operands of a root so the target backend can apply it exactly."""
+class _StandardProduct(NamedTuple):
+    """Retain named factors and precise powers until the backend is known."""
 
     factors: tuple[tuple[UnitLike, float], ...]
 
@@ -84,7 +84,7 @@ class _FractionalStandard(NamedTuple):
 
 def _standard_units_lstsq(
     solution: np.ndarray, standards: dict, matrix: Optional[np.ndarray] = None, units: Optional[list] = None
-) -> Optional[UnitLike | _FractionalStandard]:
+) -> Optional[UnitLike | _StandardProduct]:
     """Solve the independent basis and reject unsatisfied dimensions."""
 
     if matrix is None:
@@ -103,7 +103,7 @@ def _standard_units_lstsq(
         return None
 
     if any(not power.is_integer() for power in powers):
-        return _FractionalStandard(tuple((name, power) for name, power in zip(standards, powers) if power))
+        return _StandardProduct(tuple((name, power) for name, power in zip(standards, powers) if power))
 
     output: UnitLike = 1
     for unit, power in zip(standard_units, powers):
@@ -112,7 +112,7 @@ def _standard_units_lstsq(
     return convert(output, to_form="string", to_type="unit")
 
 
-def _select_standard(exponents: tuple[float, ...], angle: Optional[float]) -> UnitLike | _FractionalStandard:
+def _select_standard(exponents: tuple[float, ...], angle: Optional[float]) -> UnitLike | _StandardProduct:
     """Choose the declared unit or derive one before resolving the output form."""
     dimensions = sum(abs(exponent) > kernel.DIMENSION_TOLERANCE for exponent in exponents)
     if dimensions == 0:
@@ -121,11 +121,22 @@ def _select_standard(exponents: tuple[float, ...], angle: Optional[float]) -> Un
         candidates = kernel.dimensional_fundamental_standards
     else:
         candidates = kernel.dimensional_combinations_standards
+    base = None
     for name, vector in candidates.items():
-        if angle is not None and abs(kernel.standard_angle_powers.get(name, 0) - angle) > kernel.DIMENSION_TOLERANCE:
+        if not all(abs(a - b) <= kernel.DIMENSION_TOLERANCE for a, b in zip(exponents, vector)):
             continue
-        if all(abs(a - b) <= kernel.DIMENSION_TOLERANCE for a, b in zip(exponents, vector)):
+        power = kernel.standard_angle_powers.get(name, 0)
+        if angle is None or abs(power - angle) <= kernel.DIMENSION_TOLERANCE:
             return name
+        if not power and base is None:
+            base = name
+
+    # Prefer a named standard such as kJ/mol times the angular factor even
+    # when the independent basis can also express it in mass, length and time.
+    if dimensions and angle and base is not None:
+        for name in kernel.adimensional_standards:
+            if kernel.standard_angle_powers.get(name) == 1:
+                return _StandardProduct(((base, 1), (name, angle)))
 
     # An empty product would manufacture a ratio without a declared standard.
     if dimensions == 0 and not angle:
@@ -222,7 +233,7 @@ def _resolve_standard(
         standard = _select_standard(exponents, angle)
         cache[key] = standard
 
-    if isinstance(standard, _FractionalStandard):
+    if isinstance(standard, _StandardProduct):
         return standard.resolve(form, parser)
 
     if implicit_form or (form == "string" and isinstance(standard, str)):

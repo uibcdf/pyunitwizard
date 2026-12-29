@@ -54,12 +54,15 @@ def test_angular_replacement_retains_other_kinds_and_restores_parent_cache():
         assert puw.get_standard_units(puw.unit("degree")) == puw.unit("rad")
 
 
-def test_derive_angular_power_instead_of_discarding_it():
-    with puw.context(default_form="pint", default_parser="pint", standard_units=["kJ/mol", "rad", "ps"]):
+@pytest.mark.parametrize("extra", [[], ["nm", "K", "mole", "dalton", "e", "kJ/(mol*nm)", "kJ/(mol*nm**2)"]])
+def test_derive_angular_power_instead_of_discarding_it(extra):
+    standards = [*extra, "kJ/mol", "rad", "ps"]
+    with puw.context(default_form="pint", default_parser="pint", standard_units=standards):
         stiffness = puw.quantity(1.0, "kJ/mol/degree**2")
         result = puw.standardize(stiffness)
         assert result.units == puw.unit("kJ/mol/rad**2")
         assert result.magnitude == pytest.approx((180 / np.pi) ** 2)
+        assert puw.get_standard_units(stiffness, form="string") == "kilojoule / mole / radian ** 2"
         assert puw.get_standard_units(puw.unit("degree/s")) == puw.unit("rad/ps")
         assert puw.get_standard_units(puw.unit("Hz")) == puw.unit("1/ps")
 

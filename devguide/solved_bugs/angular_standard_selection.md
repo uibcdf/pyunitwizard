@@ -55,3 +55,14 @@ angular displacement is assumed.
 All 291 focused tests passed on Linux x86_64, Python 3.14.10 with Pint
 0.25.3 and quantities 0.17.0. The release issue tracks the independent
 installed checks and the full suite.
+
+## Installed check correction on 2026-12-29
+
+The first private wheel from `52efe06` retained the correct magnitude
+and angular power, but the full MolSysMT policy selected dalton·nm²
+per mole, ps² and radian² for angular stiffness. An independent basis
+had displaced the requested kJ/mol. The selector now prefers an exact
+angular declaration, then a matching named standard combined with the
+declared plane angle. The extended
+`test_derive_angular_power_instead_of_discarding_it` covers both the
+minimal and redundant policies. The first wheel was never distributed.

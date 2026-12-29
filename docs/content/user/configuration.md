@@ -138,7 +138,7 @@ the radian respectively. This distinction also applies in compound units.
 from math import isclose, pi
 
 with puw.context(default_form="pint", default_parser="pint",
-                 standard_units=["Hz", "rad/s", "kJ/mol", "rad"]):
+                 standard_units=["nm", "ps", "mol", "dalton", "Hz", "rad/s", "kJ/mol", "rad"]):
     rate = puw.standardize("180 degree/s")
     assert rate.units == puw.unit("rad/s")
     assert isclose(rate.magnitude, pi)
@@ -146,6 +146,10 @@ with puw.context(default_form="pint", default_parser="pint",
     stiffness = puw.standardize(puw.quantity(1.0, "kJ/mol/degree**2"))
     assert stiffness.units == puw.unit("kJ/mol/rad**2")
 ```
+
+An exact declaration takes priority. Otherwise the selection keeps a
+matching named standard such as `kJ/mol` and applies the configured
+plane angle before trying the general dimensional solver.
 
 Supply the quantity or unit to `get_standard_units()` to preserve that
 information. A dimensionality dictionary alone selects the first matching
