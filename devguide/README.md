@@ -5,8 +5,11 @@ GitHub issue mappings and recovery status.
 
 This directory contains operational guidance for maintaining and releasing PyUnitWizard.
 
-## Current checkpoint (2026-12-28)
+## Current checkpoint (2026-12-29)
 
+- **Angular standards.** [The quantities correction](solved_bugs/quantities_angle_units.md)
+  in `63994f6` follows the common source tag `0.29.7`. Clients on that tag
+  can use Pint output for angle policies until they receive the correction.
 - **Unit integrity.** [Tested source `8d8d5e9`](https://git.uibcdf.org/MolI/pyunitwizard/commit/8d8d5e9fb11cb93ffe1ed536bcf781777c972047)
   includes the [registry and policy fixes](archive/README.md) and
   [single rounding for integer lengths](completed_proposals/integer_length_rounding.md).
@@ -18,14 +21,15 @@ This directory contains operational guidance for maintaining and releasing PyUni
 - **Source and tests.** The [December validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
   covers `0b098d7` and its wheel. The [compound-unit follow-up](pending_proposals/local_ci_policy_receiving.md#compound-unit-follow-up)
   records the full Linux suite, installed tests and timings for `6e15ba0`.
-  The [latest validation](pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
+  The [adapter validation](pending_proposals/local_ci_policy_receiving.md#derived-standards-and-adapter-validation)
   covers `8d8d5e9` and the seven-backend round trips.
   [PyUnitWizard #5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) tracks
   hosted checks and the remaining source and installed matrices. Resume hosted
   checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)
   can run them against the integrated revision.
-- **Distribution.** [0.29.5](release_0.29.5_notes.md) remains the public
-  baseline. The `0.29.6` tag identifies an internal development snapshot.
+- **Distribution.** [0.29.7](https://git.uibcdf.org/MolI/pyunitwizard/issues/111)
+  is the common source tag. [0.29.5](release_0.29.5_notes.md) remains the
+  verified public Conda package.
   The [proposed local Conda rehearsal](pending_proposals/local_ci_policy_receiving.md#proposed-local-conda-rehearsal)
   awaits component review under [MolI #70](https://git.uibcdf.org/MolI/MolI/issues/70).
 - **Issue follow-up.** The [recovery table](ISSUE_TRACKING.md#partial-offline-recoveries)
@@ -80,7 +84,8 @@ This directory contains operational guidance for maintaining and releasing PyUni
 
 ## Current baseline
 
-- Latest public release: [`0.29.5`](release_0.29.5_notes.md), published on
+- The common source tag is [`0.29.7`](https://git.uibcdf.org/MolI/pyunitwizard/src/tag/0.29.7).
+- The latest packaged release is [`0.29.5`](release_0.29.5_notes.md), published on
   2026-11-12 UTC through GitHub and the public `uibcdf` Conda channel.
 - Current pre-`1.0.0` line: `0.29.x`. Published provisional capabilities are
   separate from stable-contract admission and member source adoption.

@@ -4,7 +4,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 
 <!-- generated: devguide_index -->
 
-### Resolved (89)
+### Resolved (90)
 
 - [`2026-09-25-python-ecosystem-policy-review.md`](../completed_proposals/2026-09-25-python-ecosystem-policy-review.md) — [#89](https://github.com/uibcdf/pyunitwizard/issues/89) — Review inherited Python ecosystem policy in PyUnitWizard. *(measured)*
 - [`adopt_molsyssuite_python_tooling_policy.md`](../completed_proposals/adopt_molsyssuite_python_tooling_policy.md) — [#74](https://github.com/uibcdf/pyunitwizard/issues/74) — Adopt the shared Python and Ruff development baseline. *(measured)*
@@ -56,6 +56,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`pint_unyt_atomic_mass_names.md`](../solved_bugs/pint_unyt_atomic_mass_names.md) — [#124](https://github.com/uibcdf/pyunitwizard/issues/124) — Translate Pint atomic-mass names and prefixes to reversible unyt units. *(medium, reproduced)*
 - [`pr_ci_can_be_skipped_and_direct_push_debt_is_unchecked.md`](../solved_bugs/pr_ci_can_be_skipped_and_direct_push_debt_is_unchecked.md) — [#91](https://github.com/uibcdf/pyunitwizard/issues/91) — PR CI can be skipped and direct-push debt is unchecked *(high, measured)*
 - [`python_314_support.md`](../completed_proposals/python_314_support.md) — [#78](https://github.com/uibcdf/pyunitwizard/issues/78) — Adopt Python 3.14 support with clean installed-package and release evidence. *(measured)*
+- [`quantities_angle_units.md`](../solved_bugs/quantities_angle_units.md) — [#113](https://git.uibcdf.org/MolI/pyunitwizard/issues/113) — Preserve radian and degree units when a quantities context declares an angular standard. *(medium, reproduced)*
 - [`quantities_measurement_one.md`](../solved_bugs/quantities_measurement_one.md) — [#109](https://git.uibcdf.org/MolI/pyunitwizard/issues/109) — Keep scalar one and single-element arrays as quantities in the quantities adapter. *(medium, reproduced)*
 - [`quantities_unit_scale.md`](../solved_bugs/quantities_unit_scale.md) — [#110](https://git.uibcdf.org/MolI/pyunitwizard/issues/110) — Preserve unit scale when constructing quantities objects from values and units. *(high, reproduced)*
 - [`quantity_interchange_design.md`](../completed_proposals/quantity_interchange_design.md) — [#83](https://github.com/uibcdf/pyunitwizard/issues/83) — Record the accepted design and bounded provisional QuantityRecord implementation. *(measured)*
