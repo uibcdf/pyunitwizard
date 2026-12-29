@@ -2,7 +2,8 @@ from typing import Any, Dict, Union
 
 import numpy as np
 
-from pyunitwizard._private.exceptions import LibraryNotFoundError, LibraryWithoutParserError
+from pyunitwizard._private.exceptions import LibraryNotFoundError, LibraryWithoutParserError, UnitDefinitionError
+from pyunitwizard._private.powers import normalized_power
 from pyunitwizard._private.quantity_or_unit import ArrayLike
 
 try:
@@ -146,17 +147,35 @@ def quantity_to_physipy(quantity):
     from .api_pint import get_unit as get_pint_unit
     from .api_pint import get_value as get_pint_value
 
-    unit_expr = f"{get_pint_unit(quantity):~}"
-    physipy_unit = eval(unit_expr, {}, physipy_units)
+    physipy_unit = unit_to_physipy(get_pint_unit(quantity))
     value_si = get_pint_value(quantity) * physipy_unit.value
     return PhysipyQuantity(value_si, physipy_unit.dimension, favunit=physipy_unit)
 
 
 def unit_to_physipy(unit):
-    from .api_pint import make_quantity as make_pint_quantity
+    """Build a Physipy unit from verified Pint factors and their powers."""
+    from .api_pint import normalize_registry, ureg
 
-    pint_quantity = make_pint_quantity(1.0, str(unit))
-    return get_unit(quantity_to_physipy(pint_quantity))
+    unit = normalize_registry(unit)
+    result = None
+    for name, power in unit._units.items():
+        if name == "angstrom":
+            # Physipy has no angstrom entry. Retain a reversible symbol and
+            # take the scale from the same Pint registry used on return.
+            scale = ureg.Quantity(1, name).to("meter").magnitude
+            factor = PhysipyQuantity(scale, physipy_units["m"].dimension, symbol=name)
+        else:
+            symbol = "L" if name == "liter" else ureg.get_symbol(name)
+            if symbol not in physipy_units:
+                raise UnitDefinitionError(unit=name, form=form_name)
+            factor = physipy_units[symbol]
+        if power != 1:
+            # Physipy retains the symbolic exponent when converting back.
+            factor = factor ** normalized_power(float(power))
+        result = factor if result is None else result * factor
+    if result is None:
+        raise UnitDefinitionError(unit=str(unit), form=form_name)
+    return result
 
 
 def quantity_to_openmm_unit(quantity: PhysipyQuantity):

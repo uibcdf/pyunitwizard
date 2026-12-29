@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from fractions import Fraction
-from math import isclose
 from typing import NamedTuple, Optional
 
 import numpy as np
@@ -13,6 +11,7 @@ from .. import kernel
 from .._private.exceptions import NoStandardsError
 from .._private.forms import digest_form
 from .._private.parsers import digest_parser
+from .._private.powers import normalized_power
 from .._private.quantity_or_unit import QuantityOrUnit, UnitLike
 from ..forms import dict_is_unit
 from .comparison import are_compatible
@@ -76,21 +75,12 @@ class _FractionalStandard(NamedTuple):
                 unit = _target_unit_from_string(name, target, parser)
             else:
                 unit = convert(name, to_form=target, parser=parser, to_type="unit")
-            factor = unit**power
+            # Physipy retains symbolic fractions. Other adapters use floats.
+            factor = unit ** (normalized_power(power) if target == "physipy" else power)
             result = factor if result is None else result * factor
         if form == "string":
             return convert(result, to_form="string", to_type="unit")
         return result
-
-
-def _standard_power(value: float) -> float:
-    """Remove solver noise without truncating roots or arbitrary powers."""
-    integer = round(value)
-    if isclose(value, integer, rel_tol=0.0, abs_tol=kernel.DIMENSION_TOLERANCE):
-        return integer
-    # Equal powers from different rows must cancel exactly during unit algebra.
-    rational = float(Fraction(value).limit_denominator(1000))
-    return rational if isclose(value, rational, rel_tol=0.0, abs_tol=kernel.DIMENSION_TOLERANCE) else value
 
 
 def _standard_units_lstsq(
@@ -109,17 +99,17 @@ def _standard_units_lstsq(
         standard_units = units
 
     coefficients, _, _, _ = np.linalg.lstsq(matrix.T, solution, rcond=None)
-    powers = [_standard_power(float(value)) for value in coefficients]
+    powers = [float(normalized_power(float(value))) for value in coefficients]
     if not np.allclose(matrix.T @ powers, solution, rtol=0, atol=kernel.DIMENSION_TOLERANCE):
         return None
 
-    if any(not float(power).is_integer() for power in powers):
+    if any(not power.is_integer() for power in powers):
         return _FractionalStandard(tuple((name, power) for name, power in zip(standards, powers) if power))
 
     output: UnitLike = 1
     for unit, power in zip(standard_units, powers):
         if power:
-            output *= unit**power
+            output *= unit ** int(power)
     return convert(output, to_form="string", to_type="unit")
 
 

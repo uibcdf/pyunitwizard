@@ -61,6 +61,16 @@ assert puw.configure.get_default_parser() == "pint"
 An explicitly selected parser is preserved. Requesting a backend without parser
 support as a parser still raises `LibraryWithoutParserError` when parsing.
 
+With Physipy as the output form, use Pint to parse strings. The adapter
+supports angstroms and litres in compound units. Physipy stores the value in
+SI units, so compare quantities in a common unit when checking a round trip.
+
+```python
+distance = puw.quantity(2.0, "angstrom", form="physipy", parser="pint")
+back = puw.convert(distance, to_form="pint", to_unit="angstrom")
+assert abs(back.magnitude - 2.0) < 1e-12
+```
+
 Unit construction and `puw.convert(..., to_type="unit")` accept bare unit names
 with the Astropy parser, even though Astropy's quantity parser requires a numeric
 prefix. PyUnitWizard uses the same unit-string resolution as conversion targets.

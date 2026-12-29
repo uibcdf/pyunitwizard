@@ -5,9 +5,10 @@ report front matter and regenerate this index; do not edit the generated block.
 
 <!-- generated: devguide_index -->
 
-### Open (2)
+### Open (3)
 
 - [`fractional_standard_powers.md`](fractional_standard_powers.md) — [#106](https://git.uibcdf.org/MolI/pyunitwizard/issues/106) — Rounding fractional powers rejects length derived from volume. *(medium, reproduced)*
+- [`physipy_unit_scales.md`](physipy_unit_scales.md) — [#107](https://git.uibcdf.org/MolI/pyunitwizard/issues/107) — Preserve angstrom and liter when translating Pint units into Physipy. *(medium, reproduced)*
 - [`redundant_length_standards.md`](redundant_length_standards.md) — [#105](https://git.uibcdf.org/MolI/pyunitwizard/issues/105) — Redundant length standards can prevent speed standardization. *(medium, reproduced)*
 
 <!-- /generated -->
