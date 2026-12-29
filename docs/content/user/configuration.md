@@ -118,6 +118,15 @@ for units in (["m", "kg/m**3", "J"], ["m", "J", "kg/m**3"]):
 Metres and joules alone cannot express a mass. PyUnitWizard raises
 `NoStandardsError` when it cannot derive the requested unit.
 
+You can also use compound standards alone. Force times speed gives power,
+so newtons and metres per second suffice to standardize kilowatts.
+
+```python
+with puw.context(default_form="pint", default_parser="pint", standard_units=["N", "m/s"]):
+    power = puw.standardize(puw.quantity(1.0, "kW"))
+    assert power == puw.quantity(1000.0, "N*m/s")
+```
+
 Temporarily, restoring the previous policy on exit:
 
 ```python

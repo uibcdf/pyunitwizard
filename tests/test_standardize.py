@@ -237,6 +237,39 @@ def test_mass_standardization_still_requires_sufficient_dimensions():
             puw.standardize(puw.quantity(1000.0, "g"))
 
 
+@pytest.mark.parametrize("standards", [["N", "m/s"], ["m/s", "N"]])
+def test_standardize_power_from_compound_standards(standards):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=standards):
+        power = puw.quantity(1.0, "kW")
+        expected = puw.unit("N*m/s")
+        for _ in range(2):
+            result = puw.standardize(power)
+            assert result.units == expected
+            assert result.magnitude == pytest.approx(1000.0)
+            assert puw.get_standard_units(dimensionality={"[M]": 1, "[L]": 2, "[T]": -3}) == expected
+
+
+def test_compound_standards_must_span_the_requested_dimensions():
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["N", "kN"]):
+        with pytest.raises(NoStandardsError):
+            puw.standardize(puw.quantity(1.0, "W"))
+
+
+def test_unsatisfied_fundamental_basis_is_only_solved_once(monkeypatch):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m", "s"]):
+        original = np.linalg.lstsq
+        calls = []
+
+        def count_solves(matrix, *args, **kwargs):
+            calls.append(matrix.shape)
+            return original(matrix, *args, **kwargs)
+
+        monkeypatch.setattr(np.linalg, "lstsq", count_solves)
+        with pytest.raises(NoStandardsError):
+            puw.get_standard_units(dimensionality={"[M]": 1, "[L]": 2, "[T]": -3})
+        assert len(calls) == 1
+
+
 def test_standardize_unit_input_returns_standard_unit():
     puw.configure.reset()
     puw.configure.load_library(["pint"])

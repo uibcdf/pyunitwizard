@@ -159,42 +159,29 @@ def get_standard_units(
                 output = standard_unit
                 break
 
-        if output is None:
-            if len(kernel.tentative_base_standards) == 0:
-                raise NoStandardsError
-
-            output = _standard_units_lstsq(
-                solution,
-                kernel.tentative_base_standards,
-                kernel.tentative_base_standards_matrix,
-                kernel.tentative_base_standards_units,
-            )
-
     else:
         for standard_units, dim_array in kernel.dimensional_combinations_standards.items():
             if np.allclose(solution, dim_array):
                 return standard_units
 
-        if len(kernel.dimensional_fundamental_standards) == 0:
-            raise NoStandardsError
-
-        output = _standard_units_lstsq(
-            solution,
-            kernel.dimensional_fundamental_standards,
-            kernel.dimensional_fundamental_standards_matrix,
-            kernel.dimensional_fundamental_standards_units,
-        )
-
-        if output is None:
-            if len(kernel.tentative_base_standards) == 0:
-                raise NoStandardsError
-
+        # The prepared basis contains all fundamental rows. Prefer a solution
+        # using only those rows when the two systems actually differ.
+        fundamental = kernel.dimensional_fundamental_standards
+        if fundamental and len(fundamental) < len(kernel.tentative_base_standards):
             output = _standard_units_lstsq(
                 solution,
-                kernel.tentative_base_standards,
-                kernel.tentative_base_standards_matrix,
-                kernel.tentative_base_standards_units,
+                fundamental,
+                kernel.dimensional_fundamental_standards_matrix,
+                kernel.dimensional_fundamental_standards_units,
             )
+
+    if output is None and n_dims_solution and kernel.tentative_base_standards:
+        output = _standard_units_lstsq(
+            solution,
+            kernel.tentative_base_standards,
+            kernel.tentative_base_standards_matrix,
+            kernel.tentative_base_standards_units,
+        )
 
     if output is None:
         raise NoStandardsError

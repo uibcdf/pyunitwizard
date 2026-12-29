@@ -41,6 +41,9 @@ failed validation and on cache hits.
 Build the standard-unit tables and matrices before replacing the active
 policy. Reuse the parsed units and supplement the fundamental standards with
 independent combinations. Keep first-declared precedence for direct matches.
+Compound standards alone can supply a derived unit, such as force times speed
+for power. Solve the fundamental and extended systems separately only when
+their rows differ.
 
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables
