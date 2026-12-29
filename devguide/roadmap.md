@@ -5,13 +5,13 @@ current published `0.29.x` baseline before a separately approved `1.0.0` release
 
 ## Development priorities — 2026-12-28
 
-1. Integrate the [missing-backend diagnostic](https://git.uibcdf.org/MolI/pyunitwizard/pulls/92)
-   and review the [registry and policy guards](pending_bugs/README.md).
-   In particular, a foreign angstrom alias must never satisfy an electric
-   current requirement. Keep [absolute temperature construction](https://git.uibcdf.org/MolI/pyunitwizard/issues/93)
-   and [optional parser selection](https://git.uibcdf.org/MolI/pyunitwizard/issues/97)
-   consistent with the public examples.
-2. Verify the [integer length boundary](pending_proposals/integer_length_rounding.md)
+1. Address the two remaining compound-unit cases reproduced on `e26492d`
+   and `b730bb8`. With force and speed as the only standards, [power should
+   be derivable](pending_bugs/compound_power_basis.md). A direct
+   speed match should [honor the requested backend](pending_bugs/compound_standard_form.md)
+   for a bare unit. Preserve the [mass and density order checks](solved_bugs/mass_standard_basis.md)
+   and the explicit string representation.
+2. Verify the [integer length boundary](completed_proposals/integer_length_rounding.md)
    in MolSysSketcher and replay the mixed-registry case in MolSysMT. Coordinate
    member adoption and guide distribution in [MolSysSuite #160](https://git.uibcdf.org/MolI/MolSysSuite/issues/160)
    and direct consumers in [MolI #114](https://git.uibcdf.org/MolI/MolI/issues/114).

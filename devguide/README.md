@@ -7,13 +7,13 @@ This directory contains operational guidance for maintaining and releasing PyUni
 
 ## Current checkpoint (2026-12-28)
 
-- **Unit integrity.** The [open defects](pending_bugs/README.md) cover registry
-  isolation, aliases, dimension queries and standard-unit configuration.
-  The [integer length proposal](pending_proposals/integer_length_rounding.md)
-  covers strict cutoffs. The [roadmap](roadmap.md) identifies the receiving
-  checks and the remaining decisions before 1.0.
+- **Unit integrity.** [Main at `b730bb8`](https://git.uibcdf.org/MolI/pyunitwizard/commit/b730bb8b10bf8dd49896bd814f0666caf3bbbd4a)
+  includes the [registry and policy fixes](archive/README.md) and
+  [single rounding for integer lengths](completed_proposals/integer_length_rounding.md).
+  The [roadmap](roadmap.md) tracks two additional compound-unit cases,
+  receiving checks and the remaining decisions before 1.0.
 - **Source and tests.** The [December validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
-  covers the tested branch, wheel and [conversion timings](pending_proposals/local_ci_policy_receiving.md#conversion-timings).
+  covers the integrated source, wheel and [conversion timings](pending_proposals/local_ci_policy_receiving.md#conversion-timings).
   [PyUnitWizard #5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) tracks
   hosted checks and the remaining source and installed matrices. Resume hosted
   checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)

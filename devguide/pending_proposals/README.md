@@ -5,9 +5,8 @@ Edit report front matter and regenerate this index; do not edit the generated bl
 
 <!-- generated: devguide_index -->
 
-### Partial (2)
+### Partial (1)
 
-- [`integer_length_rounding.md`](integer_length_rounding.md) — [#95](https://git.uibcdf.org/MolI/pyunitwizard/issues/95) — Round exactly representable integer length arrays once. *(reproduced)*
 - [`local_ci_policy_receiving.md`](local_ci_policy_receiving.md) — [#5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) — Record local PyUnitWizard validation during the Forgejo CI transition. *(measured)*
 
 ### Open (2)

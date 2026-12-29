@@ -1,9 +1,9 @@
 ---
 summary: Preserve active standard units after invalid entries.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/99
-status: partial
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: high
 verification: reproduced
 area: [configure]
@@ -40,4 +40,13 @@ report, matrix and lookup cache for cold and warm policies with an invalid
 first or later entry. The eight combinations passed locally.
 
 Run `python -B -m pytest --receptor=llm tests/test_configure.py::test_invalid_standard_entry_preserves_active_policy`.
-Integration and candidate qualification remain pending.
+
+## Source resolution on 2026-12-28
+
+Both setters preserve the active report, lookup cache and matrix after an
+invalid entry. All eight combinations of setter, input order and cache state
+passed.
+
+[Implementation](https://git.uibcdf.org/MolI/pyunitwizard/commit/972974453f95f733669984fc418e8a3c2c91b59b) integrated
+on `main` at `b730bb8`. The [Linux validation record](../pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
+covers source and installed checks. Distribution qualification remains separate.

@@ -1,9 +1,9 @@
 ---
 summary: Round exactly representable integer length arrays once.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/95
-status: partial
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 verification: reproduced
 area: [pint, conversion]
 guard: tests/pint/test_length_rounding.py::test_integer_length_arrays_round_once
@@ -44,4 +44,13 @@ and unsigned controls. The consumer must verify its own workflow before
 retiring its workaround.
 
 Run `python -B -m pytest --receptor=llm tests/pint/test_length_rounding.py::test_integer_length_arrays_round_once`.
-Integration and candidate qualification remain pending.
+
+## Source resolution on 2026-12-28
+
+The nine length pairs agree with rational references and 250 pm yields exactly
+0.25 nm for the supported integer arrays. Arrays with a lossy integer retain
+native arithmetic. Consumer acceptance remains separate.
+
+[Implementation](https://git.uibcdf.org/MolI/pyunitwizard/commit/3c23d7c8963802320223e3512dd8fc1af9dd588a) integrated
+on `main` at `b730bb8`. The [Linux validation record](../pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
+covers source and installed checks. Distribution qualification remains separate.

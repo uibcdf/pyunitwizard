@@ -1,9 +1,9 @@
 ---
 summary: Keep caller-owned dimension specifications unchanged.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/100
-status: partial
+status: resolved
 opened: 2026-12-28
-closed:
+closed: 2026-12-28
 severity: medium
 verification: reproduced
 area: [api, validation]
@@ -37,4 +37,12 @@ quantity and unit inputs, both standard and converted lengths, and a time
 rejected as a length. The adjacent lookup guard covers cache misses and hits.
 
 Run `python -B -m pytest --receptor=llm tests/test_ensure_quantity.py::test_dimension_queries_preserve_the_callers_mapping`.
-Integration and candidate qualification remain pending.
+
+## Source resolution on 2026-12-28
+
+Successful and failed validation leave sparse caller mappings unchanged. The
+companion lookup check verifies the same behavior before and after caching.
+
+[Implementation](https://git.uibcdf.org/MolI/pyunitwizard/commit/6942ac2c923455643da18c4077f095cef8209b01) integrated
+on `main` at `b730bb8`. The [Linux validation record](../pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
+covers source and installed checks. Distribution qualification remains separate.
