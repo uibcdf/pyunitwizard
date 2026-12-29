@@ -57,6 +57,26 @@ def test_api_string_basic_ops_with_pint_defaults():
         assert api.convert("1 meter", "centimeter") == "100.0 centimeter"
 
 
+@pytest.mark.parametrize("source", ["1 degree/s", "1.0 degree/s", "+1.00e0 * degree/s", "1degree/s"])
+def test_explicit_one_standardizes_as_a_measurement(source):
+    from math import pi
+
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["rad/s"]):
+        assert not puw.forms.api_string.is_unit(source)
+        assert not puw.is_unit(source)
+        result = puw.standardize(source)
+        assert puw.is_quantity(result)
+        assert result.units == puw.unit("rad/s")
+        assert result.magnitude == pytest.approx(pi / 180)
+
+
+@pytest.mark.parametrize("source", ["1/s", "1 / second", "degree/s"])
+def test_reciprocal_and_bare_unit_strings_remain_units(source):
+    with puw.context(default_form="pint", default_parser="pint"):
+        assert puw.forms.api_string.is_unit(source)
+        assert puw.is_unit(source)
+
+
 def test_vector_quantity_string_is_not_a_unit_and_standardizes():
     with loaded_libraries(["pint"]):
         puw.configure.set_default_form("pint")

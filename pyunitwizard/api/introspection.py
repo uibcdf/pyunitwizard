@@ -5,8 +5,6 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Dict, Optional
 
-import numpy as np
-
 from .. import forms, kernel
 from .._private.exceptions import NotImplementedFormError
 from .._private.quantity_or_unit import QuantityOrUnit
@@ -221,16 +219,11 @@ def is_unit(quantity_or_unit: QuantityOrUnit, parser: Optional[str] = None) -> b
         False if it's not a unit
     """
 
-    from .conversion import convert  # Local import to avoid circular dependency
-    from .extraction import get_value
-
     probe_input = quantity_or_unit
 
     if isinstance(quantity_or_unit, str):
         try:
-            quantity_or_unit = convert(quantity_or_unit, parser=parser)
-            value = get_value(quantity_or_unit)
-            output = bool(np.ndim(value) == 0 and value == 1)
+            output = forms.api_string.is_unit(quantity_or_unit, parser=parser)
         except Exception:
             emit_probe_miss(probe_input, "pyunitwizard.api.introspection.is_unit")
             return False

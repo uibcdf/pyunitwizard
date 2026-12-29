@@ -1,4 +1,5 @@
-from typing import Any, Dict, Union
+import re
+from typing import Any, Dict, Optional, Union
 
 import numpy as np
 
@@ -65,13 +66,18 @@ def is_quantity(quantity_or_unit: str) -> bool:
     return _is_quantity(tmp_quantity_or_unit)
 
 
-def is_unit(quantity_or_unit: str) -> bool:
+_LEADING_NUMBER = re.compile(r"\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+
+
+def is_unit(quantity_or_unit: str, parser: Optional[str] = None) -> bool:
     """Check whether a string is a unit.
 
     Parameters
     -----------
     quantity_or_unit : str
-        A quanitity or a unit
+        A quantity or a unit.
+    parser : str, optional
+        Parser for the expression. Defaults to the configured parser.
 
     Returns
     -------
@@ -82,12 +88,14 @@ def is_unit(quantity_or_unit: str) -> bool:
     from pyunitwizard import get_value as _get_value
     from pyunitwizard.kernel import default_form, default_parser
 
-    # Parse the string as-is (quantity, not forced to unit) and check whether
-    # its numeric value is 1.  A pure unit string like "nanometer" parses as
-    # Quantity(1, 'nm'); a quantity string like "250 ms" parses as
-    # Quantity(250, 'ms').  This is consistent with the public puw.is_unit
-    # heuristic in api/introspection.py.
-    tmp = _convert(quantity_or_unit, to_form=default_form, parser=default_parser)
+    # Parsers supply a magnitude of one for bare units. Preserve a written
+    # coefficient in "1 degree/s" while allowing reciprocal units like "1/s".
+    number = _LEADING_NUMBER.match(quantity_or_unit)
+    if number:
+        suffix = quantity_or_unit[number.end() :].lstrip()
+        if suffix and not suffix.startswith("/"):
+            return False
+    tmp = _convert(quantity_or_unit, to_form=default_form, parser=parser if parser is not None else default_parser)
     value = _get_value(tmp)
     return bool(np.ndim(value) == 0 and value == 1)
 
