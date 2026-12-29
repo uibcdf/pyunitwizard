@@ -4,11 +4,13 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 
 <!-- generated: devguide_index -->
 
-### Resolved (90)
+### Resolved (94)
 
 - [`2026-09-25-python-ecosystem-policy-review.md`](../completed_proposals/2026-09-25-python-ecosystem-policy-review.md) — [#89](https://github.com/uibcdf/pyunitwizard/issues/89) — Review inherited Python ecosystem policy in PyUnitWizard. *(measured)*
 - [`adopt_molsyssuite_python_tooling_policy.md`](../completed_proposals/adopt_molsyssuite_python_tooling_policy.md) — [#74](https://github.com/uibcdf/pyunitwizard/issues/74) — Adopt the shared Python and Ruff development baseline. *(measured)*
 - [`adopt_shared_reporting_lifecycle.md`](../completed_proposals/adopt_shared_reporting_lifecycle.md) — [#72](https://github.com/uibcdf/pyunitwizard/issues/72) — Adopt the shared issue-backed developer-guide lifecycle. *(reproduced)*
+- [`angular_lookup_cost.md`](../solved_bugs/angular_lookup_cost.md) — [#116](https://git.uibcdf.org/MolI/pyunitwizard/issues/116) — Select angular standards without rendering measurement arrays. *(medium, measured)*
+- [`angular_standard_selection.md`](../solved_bugs/angular_standard_selection.md) — [#115](https://git.uibcdf.org/MolI/pyunitwizard/issues/115) — Preserve angular powers when selecting and replacing standard units. *(high, reproduced)*
 - [`array_string_form_does_not_roundtrip.md`](../solved_bugs/array_string_form_does_not_roundtrip.md) — [#81](https://github.com/uibcdf/pyunitwizard/issues/81) — Array quantities emitted comma-free NumPy text that PyUnitWizard could not parse. *(high, reproduced)*
 - [`astropy_calorie_interop.md`](../completed_proposals/astropy_calorie_interop.md) — [#137](https://github.com/uibcdf/pyunitwizard/issues/137) — Support native Astropy thermochemical calories at energy-per-mole boundaries. *(reproduced)*
 - [`astropy_parser_rejects_bare_unit_construction.md`](../solved_bugs/astropy_parser_rejects_bare_unit_construction.md) — [#96](https://github.com/uibcdf/pyunitwizard/issues/96) — Astropy parser rejects bare unit strings during quantity construction. *(high, reproduced)*
@@ -31,6 +33,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`dimension_query_inputs.md`](../solved_bugs/dimension_query_inputs.md) — [#100](https://git.uibcdf.org/MolI/pyunitwizard/issues/100) — Keep caller-owned dimension specifications unchanged. *(medium, reproduced)*
 - [`documentation_baseline_refresh.md`](../solved_bugs/documentation_baseline_refresh.md) — [#119](https://github.com/uibcdf/pyunitwizard/issues/119) — Refresh developer documentation against the current supported baseline. *(low, inspected)*
 - [`expected_negative_probe_cost.md`](../completed_proposals/expected_negative_probe_cost.md) — [#141](https://github.com/uibcdf/pyunitwizard/issues/141) — Avoid building filtered diagnostics for expected negative quantity probes. *(measured)*
+- [`explicit_one_string.md`](../solved_bugs/explicit_one_string.md) — [#117](https://git.uibcdf.org/MolI/pyunitwizard/issues/117) — Keep an explicit magnitude of one when standardizing string measurements. *(high, reproduced)*
 - [`foreign_pint_registry_quantities.md`](../solved_bugs/foreign_pint_registry_quantities.md) — [#84](https://github.com/uibcdf/pyunitwizard/issues/84) — Pint quantities from another UnitRegistry were misclassified and could not enter the shared kernel. *(high, reproduced)*
 - [`foreign_standard_aliases.md`](../solved_bugs/foreign_standard_aliases.md) — [#98](https://git.uibcdf.org/MolI/pyunitwizard/issues/98) — Verify foreign unit definitions before accepting canonical quantities. *(critical, reproduced)*
 - [`fractional_backend_roundtrip.md`](../solved_bugs/fractional_backend_roundtrip.md) — [#108](https://git.uibcdf.org/MolI/pyunitwizard/issues/108) — Keep fractional powers when OpenMM, Astropy and OpenFF return units to Pint. *(medium, reproduced)*
@@ -43,6 +46,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`interop_unit_dialects.md`](../completed_proposals/interop_unit_dialects.md) — [#85](https://github.com/uibcdf/pyunitwizard/issues/85) — Coordinate optional interoperability forms and physical-unit dialects. *(inspected)*
 - [`license_metadata_review.md`](../completed_proposals/license_metadata_review.md) — [#135](https://github.com/uibcdf/pyunitwizard/issues/135) — Preserve MIT code and CC-BY vocabulary notices in modern distribution metadata. *(reproduced)*
 - [`mass_standard_basis.md`](../solved_bugs/mass_standard_basis.md) — [#96](https://git.uibcdf.org/MolI/pyunitwizard/issues/96) — Keep a sufficient basis when selecting compound standards. *(high, reproduced)*
+- [`native_unit_numeric_text.md`](../solved_bugs/native_unit_numeric_text.md) — [#114](https://git.uibcdf.org/MolI/pyunitwizard/issues/114) — Preserve native units when a numeric field arrives as text. *(high, reproduced)*
 - [`notebook_cli_failure_status.md`](../solved_bugs/notebook_cli_failure_status.md) — [#118](https://github.com/uibcdf/pyunitwizard/issues/118) — Report failed notebook execution through the docs CLI exit status. *(medium, reproduced)*
 - [`openff_compatibility.md`](../completed_proposals/openff_compatibility.md) — [#86](https://github.com/uibcdf/pyunitwizard/issues/86) — Optional OpenFF registry interoperability with verified unit definitions. *(measured)*
 - [`openmm_unyt_symbol_collision.md`](../solved_bugs/openmm_unyt_symbol_collision.md) — [#120](https://github.com/uibcdf/pyunitwizard/issues/120) — Preserve OpenMM unit meaning when translating angstrom to unyt. *(high, reproduced)*

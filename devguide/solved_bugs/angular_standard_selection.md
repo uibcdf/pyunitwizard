@@ -1,13 +1,13 @@
 ---
 summary: Preserve angular powers when selecting and replacing standard units.
 issue: https://git.uibcdf.org/MolI/pyunitwizard/issues/115
-status: active
+status: resolved
 opened: 2026-12-29
-closed:
+closed: 2026-12-29
 severity: high
 verification: reproduced
 area: [configuration, standardization]
-guard:
+guard: tests/test_angular_standards.py::test_angular_standards_preserve_explicit_powers
 normative:
 blocked_by: []
 supersedes: []
@@ -38,3 +38,20 @@ The application owns any convention relating cycles to angular displacement.
 Test both declaration orders, alternating lookups, incremental replacement,
 derived units, mismatched policies and explicit conversions. Keep first
 declaration priority for equivalent standards.
+
+## Source resolution on 2026-12-29
+
+[Correction](https://git.uibcdf.org/MolI/pyunitwizard/commit/dc7a808b8abbcabfc99936d59210d43346a12076) · [Candidate validation](https://git.uibcdf.org/MolI/pyunitwizard/issues/118)
+
+The lookup now keeps the native radian exponent alongside the SI mapping.
+An extra equation in angular policies preserves factors in derived units.
+The guard exercises frequency, angular velocity, energy, stiffness, ratio,
+plane angle and solid angle in both orders with Pint and quantities.
+The same module covers the other native backends, foreign registries,
+validated inputs, nested policies and explicit targets. Explicit conversion
+remains a backend operation. No universal conversion between cycles and
+angular displacement is assumed.
+
+All 291 focused tests passed on Linux x86_64, Python 3.14.10 with Pint
+0.25.3 and quantities 0.17.0. The release issue tracks the independent
+installed checks and the full suite.
