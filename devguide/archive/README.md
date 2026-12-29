@@ -4,7 +4,7 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 
 <!-- generated: devguide_index -->
 
-### Resolved (81)
+### Resolved (83)
 
 - [`2026-09-25-python-ecosystem-policy-review.md`](../completed_proposals/2026-09-25-python-ecosystem-policy-review.md) — [#89](https://github.com/uibcdf/pyunitwizard/issues/89) — Review inherited Python ecosystem policy in PyUnitWizard. *(measured)*
 - [`adopt_molsyssuite_python_tooling_policy.md`](../completed_proposals/adopt_molsyssuite_python_tooling_policy.md) — [#74](https://github.com/uibcdf/pyunitwizard/issues/74) — Adopt the shared Python and Ruff development baseline. *(measured)*
@@ -18,6 +18,8 @@ Combined index of managed resolved records and immutable pre-adoption proposals.
 - [`codecov_tls_upload.md`](../solved_bugs/codecov_tls_upload.md) — [#107](https://github.com/uibcdf/pyunitwizard/issues/107) — CI coverage uploads fail at Codecov download and ingestion endpoints. *(medium, reproduced)*
 - [`compatibility_module_origin.md`](../solved_bugs/compatibility_module_origin.md) — [#146](https://github.com/uibcdf/pyunitwizard/issues/146) — Give the pyunitwizard.main compatibility module a verifiable provider origin. *(medium, reproduced)*
 - [`complete_distribution_adoption.md`](../completed_proposals/complete_distribution_adoption.md) — [#114](https://github.com/uibcdf/pyunitwizard/issues/114) — Complete distribution adoption using the general shared route contract. *(measured)*
+- [`compound_power_basis.md`](../solved_bugs/compound_power_basis.md) — [#103](https://git.uibcdf.org/MolI/pyunitwizard/issues/103) — Derive power from force and speed without a fundamental standard. *(medium, reproduced)*
+- [`compound_standard_form.md`](../solved_bugs/compound_standard_form.md) — [#104](https://git.uibcdf.org/MolI/pyunitwizard/issues/104) — Honor the requested backend for a directly matched compound unit. *(medium, reproduced)*
 - [`concurrent_client_fixture_ownership.md`](../solved_bugs/concurrent_client_fixture_ownership.md) — [#115](https://github.com/uibcdf/pyunitwizard/issues/115) — Remove parent-owned synthetic client packages after concurrent child success, failure and timeout. *(medium, reproduced)*
 - [`concurrent_cold_form_readiness.md`](../solved_bugs/concurrent_cold_form_readiness.md) — [#151](https://github.com/uibcdf/pyunitwizard/issues/151) — Wait for cold backend and parser initialization before admitting concurrent readers. *(medium, reproduced)*
 - [`conda_build_failure_propagation.md`](../solved_bugs/conda_build_failure_propagation.md) — [#117](https://github.com/uibcdf/pyunitwizard/issues/117) — Stop Conda build installation after a failed prerequisite. *(medium, reproduced)*

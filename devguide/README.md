@@ -7,13 +7,14 @@ This directory contains operational guidance for maintaining and releasing PyUni
 
 ## Current checkpoint (2026-12-28)
 
-- **Unit integrity.** [Main at `b730bb8`](https://git.uibcdf.org/MolI/pyunitwizard/commit/b730bb8b10bf8dd49896bd814f0666caf3bbbd4a)
+- **Unit integrity.** [Main at `6e15ba0`](https://git.uibcdf.org/MolI/pyunitwizard/commit/6e15ba0dbf727c35a4bbfd0db7cef3b53237aa13)
   includes the [registry and policy fixes](archive/README.md) and
   [single rounding for integer lengths](completed_proposals/integer_length_rounding.md).
-  The [roadmap](roadmap.md) tracks two additional compound-unit cases,
-  receiving checks and the remaining decisions before 1.0.
+  Compound standards now support [derived power](solved_bugs/compound_power_basis.md)
+  and [explicit backend requests](solved_bugs/compound_standard_form.md).
 - **Source and tests.** The [December validation record](pending_proposals/local_ci_policy_receiving.md#manual-validation-on-2026-12-28-cst)
-  covers the integrated source, wheel and [conversion timings](pending_proposals/local_ci_policy_receiving.md#conversion-timings).
+  covers `0b098d7` and its wheel. The [compound-unit follow-up](pending_proposals/local_ci_policy_receiving.md#compound-unit-follow-up)
+  records the full Linux suite, installed tests and timings for `6e15ba0`.
   [PyUnitWizard #5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5) tracks
   hosted checks and the remaining source and installed matrices. Resume hosted
   checks when the [Forgejo runner pilot](https://git.uibcdf.org/MolI/MolI-git/issues/9)

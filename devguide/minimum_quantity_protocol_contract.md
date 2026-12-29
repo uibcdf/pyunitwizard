@@ -52,6 +52,10 @@ A quantity handled by PyUnitWizard must support, through public API:
   by two registries cannot by itself establish dimensional compatibility.
 - Preserve the active standards if a replacement contains an invalid unit.
   For a direct match, the first declared standard of that dimension wins.
+- A compound result can be derived from compound standards alone. Direct
+  matches must honor the requested backend even after a lookup in another form.
+  For compound standards declared as text, an explicit string request preserves
+  the configured spelling.
 
 ## Managed Pint length conversions
 

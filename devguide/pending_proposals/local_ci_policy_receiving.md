@@ -163,6 +163,59 @@ need more repetitions to distinguish them from timing variation. Numerical
 correctness at the 250 pm boundary is checked separately by the
 [integer array tests](../../tests/pint/test_length_rounding.py).
 
+### Compound-unit follow-up
+
+[Source `6e15ba0`](https://git.uibcdf.org/MolI/pyunitwizard/commit/6e15ba0dbf727c35a4bbfd0db7cef3b53237aa13)
+includes the [power](../solved_bugs/compound_power_basis.md) and
+[backend selection](../solved_bugs/compound_standard_form.md) corrections.
+On Linux with Python 3.14.10 and Pint 0.25.3, 216 focused tests passed.
+Of 141 additional checks, 140 passed and the installed-consumer test stopped
+while fetching build requirements. It passed on an offline retry with the
+build wheels available locally and again in the full suite. Strict HTML and
+both new examples passed, as did Ruff, the report indexes, all 23 dependency
+routes and the pinned policy check.
+
+The [validation receipt](../evidence/manual_validation_6e15ba0_20261228.json)
+records the expanded development profile with OpenFF and storage providers.
+Only devguide edits were in progress during the source run. A clean local
+clone at `6e15ba0` supplied the private wheel and the tests run against it.
+
+| Linux profile | Passed | Skipped | Pytest time | Peak memory |
+| --- | ---: | ---: | ---: | ---: |
+| Full source suite | 1,498 | 1 | 98.96 s | 435.8 MiB |
+| Installed wheel, selected modules | 922 | 1 | 47.84 s | 303.9 MiB |
+
+Both runs exited zero and exercised both regression guards. Each skipped
+only the strict JSON round trip for NaN and passed the explicit rejection
+test. The legacy import emitted one expected deprecation warning per run.
+Source coverage reached 93.44% of lines and 87.45% of branches. The turn
+ended at 20:28 CST with zero swap. [#5](https://git.uibcdf.org/MolI/pyunitwizard/issues/5)
+tracks the outstanding hosted, platform and package checks.
+
+A provider-side probe replayed the six unit requests from the
+[MolSysMT writer](https://git.uibcdf.org/MolI/molsysmt/src/commit/950998d1e4703c7ba29ae48ba357726a6b30ad0e/molsysmt/native/h5msm_file_handler.py#L235-L277)
+under its declared policy. All six in-memory HDF5 attribute strings were
+unchanged, including `e` and `kJ/mol`. The consumer owns end-to-end receiving.
+
+Both source trees used the `6e15ba0` [driver](../../benchmarks/conversion_baseline.py)
+with 500 iterations and five repeats. The order was base, candidate,
+candidate, base in fresh processes on one CPU. Both trees returned
+`kilocalorie` for the energy label, 1 kcal for 4184 J and nm/ps for speed.
+Times below are means of the two warm medians in microseconds per call.
+
+| Operation | Telemetry | `7f46e4c` | `6e15ba0` | Change |
+| --- | --- | ---: | ---: | ---: |
+| Get the energy standard as text | On | 64.563 | 13.447 | −79.2% |
+| Standardize energy | On | 146.825 | 87.610 | −40.3% |
+| Standardize derived speed | On | 84.076 | 82.727 | −1.6% |
+| Get the energy standard as text | Off | 52.990 | 8.199 | −84.5% |
+| Standardize energy | Off | 122.309 | 62.306 | −49.1% |
+| Standardize derived speed | Off | 58.763 | 60.904 | +3.6% |
+
+The direct energy match avoided a repeated scan in both modes. The speed
+measurements moved in opposite directions. These short runs do not establish
+a speed improvement for derived units.
+
 ## Proposed local Conda rehearsal
 
 Proposed identity for maintainer review: PyUnitWizard `0.29.6`, source
