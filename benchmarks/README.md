@@ -16,6 +16,11 @@ in each telemetry mode for `policy_iterations` calls per sample. Compare
 revisions using the same script, interpreter, providers and CPU allocation.
 The timings measure cost. The regression tests check the numerical results.
 
+The compound-unit cases use the same four standards. Energy matches the
+declared kilocalorie directly. The driver times a string lookup separately
+from standardizing 4184 joules. Speed uses a derived nanometer per picosecond
+to check the cost of repeated lookups after the first solve.
+
 Run:
 
 ```bash

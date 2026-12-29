@@ -26,6 +26,9 @@ print(json.dumps(benchmark['run_baseline'](iterations=1, repeats=1)))
     assert report["python"] == platform.python_version()
     assert {
         "standardize_canonical",
+        "get_standard_energy_string",
+        "standardize_energy_quantity",
+        "standardize_derived_speed",
         "ensure_canonical_length",
         "get_value_pm_int64_to_nm",
         "get_value_pm_float64_to_nm",

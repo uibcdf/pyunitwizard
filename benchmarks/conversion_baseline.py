@@ -77,6 +77,8 @@ def run_baseline(iterations: int = 5000, repeats: int = 5) -> Dict[str, object]:
 
     quantity = puw.quantity(1.0, "nanometer")
     quantity_si = puw.quantity(1.0, "meter")
+    energy = puw.quantity(4184.0, "joule")
+    speed = puw.quantity(1.0, "meter/second")
     unit = puw.unit("nanometer", form="pint")
     length = {"[L]": 1}
     distances = np.arange(128, 384, dtype=np.int64)
@@ -94,6 +96,9 @@ def run_baseline(iterations: int = 5000, repeats: int = 5) -> Dict[str, object]:
         "get_dimensionality_unit": lambda: puw.get_dimensionality(unit),
         "standardize_meter_quantity": lambda: puw.standardize(quantity_si),
         "standardize_canonical": lambda: puw.standardize(quantity),
+        "get_standard_energy_string": lambda: puw.get_standard_units(energy, form="string"),
+        "standardize_energy_quantity": lambda: puw.standardize(energy),
+        "standardize_derived_speed": lambda: puw.standardize(speed),
         "ensure_canonical_length": lambda: puw.ensure_quantity(quantity, dimensionality=length),
         "get_value_pm_int64_to_nm": lambda: puw.get_value(integers, to_unit="nm"),
         "get_value_pm_float64_to_nm": lambda: puw.get_value(floats, to_unit="nm"),
