@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from fractions import Fraction
+from math import isclose
+from typing import NamedTuple, Optional
 
 import numpy as np
 from smonitor import signal
@@ -59,12 +61,42 @@ def _matching_configured_standard(
     return None
 
 
+class _FractionalStandard(NamedTuple):
+    """Keep the operands of a root so the target backend can apply it exactly."""
+
+    factors: tuple[tuple[UnitLike, float], ...]
+
+    def resolve(self, form: str, parser: str) -> UnitLike:
+        # Transferring a powered unit through its display text can turn a
+        # third into 0.333333 and change the dimensionality of a litre root.
+        target = parser if form == "string" else form
+        result = None
+        for name, power in self.factors:
+            if isinstance(name, str):
+                unit = _target_unit_from_string(name, target, parser)
+            else:
+                unit = convert(name, to_form=target, parser=parser, to_type="unit")
+            factor = unit**power
+            result = factor if result is None else result * factor
+        if form == "string":
+            return convert(result, to_form="string", to_type="unit")
+        return result
+
+
+def _standard_power(value: float) -> float:
+    """Remove solver noise without truncating roots or arbitrary powers."""
+    integer = round(value)
+    if isclose(value, integer, rel_tol=0.0, abs_tol=kernel.DIMENSION_TOLERANCE):
+        return integer
+    # Equal powers from different rows must cancel exactly during unit algebra.
+    rational = float(Fraction(value).limit_denominator(1000))
+    return rational if isclose(value, rational, rel_tol=0.0, abs_tol=kernel.DIMENSION_TOLERANCE) else value
+
+
 def _standard_units_lstsq(
     solution: np.ndarray, standards: dict, matrix: Optional[np.ndarray] = None, units: Optional[list] = None
-) -> Optional[UnitLike]:
-    """Auxiliary function for get_standard_units.
-    Returns standard units by using least squares method.
-    """
+) -> Optional[UnitLike | _FractionalStandard]:
+    """Solve the independent basis and reject unsatisfied dimensions."""
 
     if matrix is None:
         matrix_list = []
@@ -76,36 +108,36 @@ def _standard_units_lstsq(
     else:
         standard_units = units
 
-    x, _, _, _ = np.linalg.lstsq(matrix.T, solution, rcond=None)
+    coefficients, _, _, _ = np.linalg.lstsq(matrix.T, solution, rcond=None)
+    powers = [_standard_power(float(value)) for value in coefficients]
+    if not np.allclose(matrix.T @ powers, solution, rtol=0, atol=kernel.DIMENSION_TOLERANCE):
+        return None
 
-    x = x.round(4)
+    if any(not float(power).is_integer() for power in powers):
+        return _FractionalStandard(tuple((name, power) for name, power in zip(standards, powers) if power))
 
-    if np.allclose(np.dot(matrix.T, x), solution):
-        output: UnitLike = 1
-        for u, exponent in zip(standard_units, x):
-            if not np.isclose(0.0, exponent):
-                output *= u**exponent
-
-        return convert(output, to_form="string", to_type="unit")
-
-    return None
+    output: UnitLike = 1
+    for unit, power in zip(standard_units, powers):
+        if power:
+            output *= unit**power
+    return convert(output, to_form="string", to_type="unit")
 
 
-def _select_standard(exponents: tuple[float, ...], quantity_or_unit: Optional[QuantityOrUnit]) -> UnitLike:
+def _select_standard(
+    exponents: tuple[float, ...], quantity_or_unit: Optional[QuantityOrUnit]
+) -> UnitLike | _FractionalStandard:
     """Choose the declared unit or derive one before resolving the output form."""
-    # Match the absolute tolerance used by np.isclose when comparing to zero.
-    dimensions = sum(abs(exponent) > 1e-08 for exponent in exponents)
+    dimensions = sum(abs(exponent) > kernel.DIMENSION_TOLERANCE for exponent in exponents)
     if dimensions == 0:
         for name in kernel.adimensional_standards:
             if quantity_or_unit is None or are_compatible(quantity_or_unit, name):
                 return name
         raise NoStandardsError
 
-    solution = np.array(exponents, dtype=float)
     fundamental = kernel.dimensional_fundamental_standards
     candidates = fundamental if dimensions == 1 else kernel.dimensional_combinations_standards
     for name, vector in candidates.items():
-        if np.allclose(solution, vector):
+        if all(abs(a - b) <= kernel.DIMENSION_TOLERANCE for a, b in zip(exponents, vector)):
             return name
 
     # The prepared rows are independent. A solution using only fundamental
@@ -113,7 +145,7 @@ def _select_standard(exponents: tuple[float, ...], quantity_or_unit: Optional[Qu
     basis = kernel.tentative_base_standards
     if basis:
         result = _standard_units_lstsq(
-            solution,
+            np.array(exponents, dtype=float),
             basis,
             kernel.tentative_base_standards_matrix,
             kernel.tentative_base_standards_units,
@@ -183,6 +215,9 @@ def get_standard_units(
     if standard is None:
         standard = _select_standard(key, quantity_or_unit)
         cache[key] = standard
+
+    if isinstance(standard, _FractionalStandard):
+        return standard.resolve(form, parser)
 
     if implicit_form or (form == "string" and isinstance(standard, str)):
         if standard in kernel.dimensional_combinations_standards:

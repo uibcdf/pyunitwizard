@@ -367,7 +367,7 @@ def set_standard_units(
         standards[name] = dim
         key = tuple(dim[axis] for axis in kernel.order_fundamental_units)
         vector = np.array(key, dtype=float)
-        axes = [i for i, exponent in enumerate(key) if abs(exponent) > 1e-08]
+        axes = [i for i, exponent in enumerate(key) if abs(exponent) > kernel.DIMENSION_TOLERANCE]
         if not axes:
             adimensional[name] = vector
         elif len(axes) == 1:
@@ -482,7 +482,10 @@ def add_standard_units(
     surviving = []
     for existing_unit, existing_dim in kernel.standards.items():
         existing_array = np.array([existing_dim[ii] for ii in kernel.order_fundamental_units], dtype=float)
-        superseded = any(np.allclose(existing_array, new_array) for new_array in new_dim_arrays)
+        superseded = any(
+            np.allclose(existing_array, new_array, rtol=0, atol=kernel.DIMENSION_TOLERANCE)
+            for new_array in new_dim_arrays
+        )
         if not superseded:
             surviving.append(existing_unit)
 

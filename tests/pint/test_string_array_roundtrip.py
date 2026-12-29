@@ -6,6 +6,17 @@ import pytest
 import pyunitwizard as puw
 
 
+@pytest.mark.parametrize("values", [2.0, np.array([2.0, 4.0])])
+def test_fractional_unit_power_survives_string_roundtrip(values):
+    with puw.context(default_form="pint", default_parser="pint"):
+        unit = puw.unit("liter") ** (1 / 3) / puw.unit("s")
+        assert puw.unit(puw.convert(unit, to_form="string")) == unit
+        text = puw.convert(puw.quantity(values, unit), to_form="string")
+        restored = puw.quantity(text)
+        assert restored.units == unit
+        np.testing.assert_allclose(restored.to("m/s").magnitude, values / 10)
+
+
 @pytest.mark.parametrize(
     "values",
     [

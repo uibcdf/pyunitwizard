@@ -308,6 +308,79 @@ def test_redundant_standards_preserve_derived_speed(lengths):
                 assert result.magnitude == pytest.approx(scales[first])
 
 
+@pytest.mark.parametrize(
+    ("standards", "expected"),
+    [
+        (["nm**3"], "nm"),
+        (["nm**2"], "nm"),
+        (["kg", "kg/m**3"], "m"),
+        (["kg/m**3", "kg"], "m"),
+    ],
+)
+def test_derive_length_from_powered_standards(standards, expected):
+    with puw.context(default_form="pint", default_parser="pint", standard_units=standards):
+        length = puw.quantity(1000, "pm") if expected == "nm" else puw.quantity(1000, "mm")
+        for _ in range(2):
+            result = puw.standardize(length)
+            assert result.units == puw.unit(expected)
+            assert result.magnitude == pytest.approx(1.0)
+            assert puw.standardize(length.units) == puw.unit(expected)
+            assert puw.get_standard_units(dimensionality={"[L]": 1}) == puw.unit(expected)
+        with pytest.raises(NoStandardsError):
+            puw.standardize(puw.quantity(1.0, "s"))
+
+
+def test_fractional_standard_preserves_precision_in_text_and_cache():
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["liter"]):
+        length = puw.quantity(1.0, "m")
+        for _ in range(2):
+            label = puw.get_standard_units(length, form="string")
+            assert puw.get_dimensionality(puw.unit(label)) == puw.get_dimensionality(length)
+            result = puw.standardize(length)
+            assert result.units == puw.unit("liter") ** (1 / 3)
+            assert result.magnitude == pytest.approx(10.0)
+            assert result.to("m").magnitude == pytest.approx(1.0)
+            text = puw.standardize(length, to_form="string")
+            assert puw.quantity(text).to("m").magnitude == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("form", ["openmm.unit", "unyt", "astropy.units", "openff.units"])
+def test_liter_root_is_evaluated_in_the_requested_backend(form):
+    if form == "openff.units":
+        pytest.importorskip("openff.units")
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["liter"]):
+        length = puw.quantity(1.0, "m")
+        for target in ("pint", form, "pint"):
+            unit = puw.get_standard_units(length, form=target)
+            assert puw.get_form(unit) == target
+            assert puw.get_dimensionality(unit) == puw.get_dimensionality(length)
+            result = puw.standardize(length, to_form=target)
+            assert puw.get_value(result) == pytest.approx(10.0)
+            assert puw.get_value(result, to_unit="m") == pytest.approx(1.0)
+
+
+def test_fractional_power_with_an_independent_time_standard():
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["nm**3", "ps"]):
+        speed = puw.quantity(np.array([0, 1000, -2000]), "pm/ps")
+        for form in ("pint", "openmm.unit", "unyt", "pint"):
+            result = puw.standardize(speed, to_form=form)
+            assert puw.get_form(result) == form
+            assert puw.get_unit(result) == puw.unit("nm/ps", form=form)
+            np.testing.assert_allclose(puw.get_value(result), [0, 1, -2])
+
+
+def test_nearby_exponents_are_distinct_unless_the_difference_is_solver_noise():
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m/s"]):
+        with pytest.raises(NoStandardsError):
+            puw.get_standard_units(dimensionality={"[L]": 1, "[T]": -1.000001})
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m"]):
+        target = puw.get_standard_units(dimensionality={"[L]": 1.000001})
+        assert puw.get_dimensionality(target)["[L]"] == 1.000001
+        puw.configure.add_standard_units("cm**1.000001")
+        assert puw.get_standard_units(puw.unit("m")) == puw.unit("m")
+        assert puw.get_standard_units(target) == puw.unit("cm**1.000001")
+
+
 def test_independent_basis_keeps_explicit_area_and_volume():
     with puw.context(default_form="pint", default_parser="pint", standard_units=["cm**3", "dm**2", "m", "s"]):
         for unit in ("cm**3", "dm**2", "m", "m/s"):

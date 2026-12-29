@@ -45,6 +45,12 @@ first power such as length over area. Add independent combinations to this
 basis and solve once per new dimensionality. Compound standards alone can
 supply a derived unit, such as force times speed for power.
 
+For fractional powers, cache the factors and evaluate the powers in the
+requested backend. This keeps cube roots accurate through form changes.
+Use the same absolute tolerance for exponent matching, policy updates and
+solver residuals. Preserve the full exponent in Pint text when display
+rounding would change the unit.
+
 Cache the selected standard independently of the requested output form.
 For a direct compound match, `get_standard_units()` retains the declaration
 when the form is omitted. With an explicit backend, both `get_standard_units()`

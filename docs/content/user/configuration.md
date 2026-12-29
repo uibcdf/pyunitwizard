@@ -130,6 +130,22 @@ for units in (["m", "kg/m**3", "J"], ["m", "J", "kg/m**3"]):
 Metres and joules alone cannot express a mass. PyUnitWizard raises
 `NoStandardsError` when it cannot derive the requested unit.
 
+PyUnitWizard can take roots when the configured standards require them.
+For example, a cubic nanometre supplies a length standard even when you
+omit `nm`. You can also derive length from mass and density.
+
+```python
+with puw.context(default_form="pint", default_parser="pint", standard_units=["nm**3"]):
+    length = puw.standardize(puw.quantity(1000, "pm"))
+    assert length.units == puw.unit("nm")
+    assert abs(length.magnitude - 1.0) < 1e-12
+```
+
+For a named volume such as a litre, the cube root still carries a fractional
+power. Use `puw.get_standard_units(length, form="string")` with a Pint parser
+to obtain a label you can read back at full precision. A backend's display
+may shorten the exponent.
+
 You can also use compound standards alone. Force times speed gives power,
 so newtons and metres per second suffice to standardize kilowatts.
 

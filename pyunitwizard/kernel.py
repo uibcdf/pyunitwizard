@@ -50,3 +50,7 @@ def initialize() -> None:
 
 
 order_fundamental_units = ["[L]", "[M]", "[T]", "[K]", "[mol]", "[A]", "[Cd]"]
+
+# Dimension exponents are identities. Allow numerical noise from the solver
+# without treating nearby fractional powers as the same dimension.
+DIMENSION_TOLERANCE = 1e-12

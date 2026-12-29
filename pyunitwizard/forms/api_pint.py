@@ -477,6 +477,14 @@ def string_to_unit(string: str) -> pint.Unit:
 # To string
 
 
+def _precise_unit_text(unit_or_quantity) -> Optional[str]:
+    """Use round-trippable exponents when Pint's display would shorten them."""
+    powers = unit_or_quantity._units
+    if all(float(p).is_integer() or float(f"{float(p):g}") == p for p in powers.values()):
+        return None
+    return " * ".join(name if p == 1 else f"{name} ** {float(p)!r}" for name, p in powers.items())
+
+
 def quantity_to_string(quantity_or_item) -> str:
     """Convert a quantity to string.
 
@@ -490,7 +498,12 @@ def quantity_to_string(quantity_or_item) -> str:
     str
         The quantitity as a string.
     """
-    return quantity_or_item.__str__()
+    unit = _precise_unit_text(quantity_or_item)
+    if unit is None:
+        return str(quantity_or_item)
+    if isinstance(quantity_or_item, pint.Unit):
+        return unit
+    return f"{quantity_or_item.magnitude} {unit}"
 
 
 def unit_to_string(unit_or_item) -> str:
@@ -506,7 +519,7 @@ def unit_to_string(unit_or_item) -> str:
     str
         The unit as a string.
     """
-    return unit_or_item.__str__()
+    return _precise_unit_text(unit_or_item) or str(unit_or_item)
 
 
 ## To openmm.unit
