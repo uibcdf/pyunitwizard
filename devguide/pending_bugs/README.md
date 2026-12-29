@@ -5,6 +5,9 @@ report front matter and regenerate this index; do not edit the generated block.
 
 <!-- generated: devguide_index -->
 
-*No entries.*
+### Open (2)
+
+- [`fractional_standard_powers.md`](fractional_standard_powers.md) — [#106](https://git.uibcdf.org/MolI/pyunitwizard/issues/106) — Rounding fractional powers rejects length derived from volume. *(medium, reproduced)*
+- [`redundant_length_standards.md`](redundant_length_standards.md) — [#105](https://git.uibcdf.org/MolI/pyunitwizard/issues/105) — Redundant length standards can prevent speed standardization. *(medium, reproduced)*
 
 <!-- /generated -->
