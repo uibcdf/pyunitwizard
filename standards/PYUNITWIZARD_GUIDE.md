@@ -11,7 +11,30 @@ Metadata
 - Source repository: `pyunitwizard`
 - Source document: `standards/PYUNITWIZARD_GUIDE.md`
 - Source version: Git commit containing this canonical document; consumer copies must record the resolved commit and digest in their synchronization evidence.
-- Last revised: 2026-11-12 (UTC, public 0.29.5 and concurrent initialization, `uibcdf/pyunitwizard#152`).
+- Last revised: 2026-12-29 (MolSysSuite source minimum and 0.29.8 corrections).
+
+## Client version and data checks
+
+**MolSysSuite requires 0.29.7 or later for every client using PyUnitWizard.**
+This includes indirect use and optional paths when enabled. Keep optional
+integrations optional. Use **0.29.8** for the corrections below. The latest
+verified public Conda build on 29 December 2026 was 0.29.5. Until a suitable
+build is available, use a separate environment and follow the
+[source instructions](https://github.com/uibcdf/pyunitwizard/blob/0.29.8/docs/content/about/installation.md).
+Verify `puw.__version__` and `puw.__file__` in the actual client process.
+
+Check stored measurements against the original values and units before
+reuse. The optional `quantities` backend could interpret 2 nm as 2 m before
+0.29.7. Through 0.29.7, `puw.quantity("2", pq.nm)` could yield 2 nm².
+Upgrading cannot reconstruct the original measurements.
+
+In 0.29.8 a written coefficient of one survives standardization. Declare
+`"dimensionless"` for ratios and `"rad"` for angles. Supply the quantity
+or native unit to preserve angular powers when selecting a standard.
+For example, `["Hz", "rad/s"]` keeps 180 degrees per second at π rad/s.
+A seven-axis SI dictionary alone cannot distinguish these alternatives.
+Explicit conversion targets still follow backend rules. Choose any
+frequency-to-angular-velocity convention in the client.
 
 ## What is PyUnitWizard
 

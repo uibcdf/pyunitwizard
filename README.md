@@ -41,15 +41,23 @@ Earlier releases were validated only through Python 3.13. Windows packages
 and runtime support are intentionally deferred until a concrete ecosystem
 need justifies adding and maintaining that platform matrix.
 
-Install a published release from the `uibcdf` Conda channel:
+**MolSysSuite clients require PyUnitWizard 0.29.7 or later**, including
+indirect and optional uses when enabled. Use **0.29.8** for numeric text,
+angular standards and the optional `quantities` backend. On 29 December
+2026 the latest verified `uibcdf` Conda package was 0.29.5. Follow the
+[source installation instructions](docs/content/about/installation.md)
+until a qualifying package is available.
+
+**Check older measurements against their original inputs.** With
+`quantities`, 2 nm could be stored as 2 m before 0.29.7. Through 0.29.7
+a numeric string with a native unit could produce an area instead of a
+length. Upgrading cannot repair existing data.
+
+When the channel has a qualifying build, require the corrected version:
 
 ```bash
-conda install -c uibcdf -c conda-forge 'pyunitwizard>=0.29.5'
+conda install -c uibcdf -c conda-forge 'pyunitwizard>=0.29.8'
 ```
-
-For a source installation, provision the required NumPy, Pint, SMonitor,
-DepDigest and ArgDigest dependencies from Conda first; see the
-[installation guide](docs/content/about/installation.md).
 
 ## Quick start
 
