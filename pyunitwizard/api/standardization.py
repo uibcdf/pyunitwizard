@@ -80,7 +80,7 @@ class _FractionalStandard(NamedTuple):
             result = factor if result is None else result * factor
         if form == "string":
             return convert(result, to_form="string", to_type="unit")
-        return result
+        return unit_of(result, target)
 
 
 def _standard_units_lstsq(

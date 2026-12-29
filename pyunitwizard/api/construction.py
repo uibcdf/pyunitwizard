@@ -93,7 +93,10 @@ def quantity(
         # --- Fast construction if unit is already in the right form ---
         unit_form = get_form(unit)
         if unit_form != form:
-            unit = convert(unit, to_form=form, parser=parser, to_type="unit")
+            # The quantities adapter may need to rescale the value to SI
+            # when its native registry lacks the requested unit.
+            unit_target = "pint" if form == "quantities" else form
+            unit = convert(unit, to_form=unit_target, parser=parser, to_type="unit")
 
         try:
             output = dict_make_quantity[form](value, unit)

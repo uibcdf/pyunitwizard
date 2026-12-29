@@ -76,6 +76,22 @@ value and shape. Use `puw.unit("m/s", form="quantities", parser="pint")`
 for a bare compound unit. The native expression `pq.m / pq.s` produces
 the same type of object as a measurement of one metre per second.
 
+When building a measurement, PyUnitWizard checks the scale of the native
+unit. If the quantities registry lacks a matching unit, the adapter converts
+the value and unit together to SI. A bare unit cannot carry this change in
+magnitude, so a request for that unit raises `UnitDefinitionError`.
+
+```python
+distance = puw.quantity(2.0, "nm", form="quantities", parser="pint")
+back = puw.convert(distance, to_form="pint", to_unit="nm", parser="pint")
+assert abs(back.magnitude - 2.0) < 1e-12
+```
+
+If you used earlier versions to construct quantities objects with a
+separate value and unit, verify scaled inputs against their original data.
+For example, a value supplied in nanometres could have been interpreted
+as metres.
+
 Unit construction and `puw.convert(..., to_type="unit")` accept bare unit names
 with the Astropy parser, even though Astropy's quantity parser requires a numeric
 prefix. PyUnitWizard uses the same unit-string resolution as conversion targets.

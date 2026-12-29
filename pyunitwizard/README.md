@@ -61,6 +61,9 @@ and translates roots using symbolic powers.
 The quantities adapter recognizes native `UnitQuantity` objects and units
 explicitly obtained through PyUnitWizard. A magnitude of one is a measurement
 even for a one-element vector.
+Check native unit scales against Pint before construction. The adapter can
+rescale a measurement to SI when no native unit is available. A bare unit
+without an equivalent representation raises `UnitDefinitionError`.
 
 Cache the selected standard independently of the requested output form.
 For a direct compound match, `get_standard_units()` retains the declaration

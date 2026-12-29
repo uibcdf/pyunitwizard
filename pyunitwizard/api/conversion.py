@@ -439,6 +439,11 @@ def _parse_unit_string(unit_string: str, parser: str, to_form: str):
     the same handful of strings over and over: resolving ``"angstrom"`` costs
     about 2.1 us, against 0.1 us to look it up.
     """
+    if to_form == "quantities":
+        # Extracting the unit of a translated measurement can discard its
+        # scale. Require an actual unit with the original definition.
+        source = _parse_unit_string(unit_string, parser=parser, to_form="pint")
+        return dict_translate_unit["pint"][to_form](source)
     try:
         candidate = _parse(unit_string, parser=parser, to_form=to_form)
     except Exception:

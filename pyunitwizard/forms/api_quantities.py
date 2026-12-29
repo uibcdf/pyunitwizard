@@ -1,6 +1,7 @@
+from math import isclose
 from typing import Any, Dict, Union
 
-from pyunitwizard._private.exceptions import LibraryNotFoundError, LibraryWithoutParserError
+from pyunitwizard._private.exceptions import LibraryNotFoundError, LibraryWithoutParserError, UnitDefinitionError
 from pyunitwizard._private.quantity_or_unit import ArrayLike
 
 try:
@@ -45,7 +46,7 @@ def compatibility(quantity_or_unit_1: QuantitiesQuantity, quantity_or_unit_2: Qu
 def make_quantity(value: Union[int, float, ArrayLike], unit: Union[str, QuantitiesQuantity]) -> QuantitiesQuantity:
     from .api_pint import make_quantity as make_pint_quantity
 
-    if isinstance(unit, str):
+    if not _is_quantity_obj(unit):
         pint_quantity = make_pint_quantity(value, unit)
         return quantity_to_quantities(pint_quantity)
     return value * unit
@@ -113,21 +114,45 @@ def unit_to_pint(unit: QuantitiesQuantity):
     return get_pint_unit(quantity_to_pint(unit))
 
 
-def quantity_to_quantities(quantity):
-    from .api_pint import convert as pint_convert
+def _matching_unit(unit):
+    """Select a native unit only when it preserves the source scale."""
+    from .api_pint import ureg
 
-    quantity = pint_convert(quantity, quantity.units)
-    quantity = quantity.to_base_units()
-    unit_expr = f"{quantity.units:~}"
-    unit_obj = eval(unit_expr, {}, pq.__dict__)
-    return quantity.magnitude * unit_obj
+    result = None
+    for name, power in unit._units.items():
+        factor = getattr(pq, name, None)
+        if not isinstance(factor, UnitQuantity):
+            return None
+        if power != 1:
+            factor = factor**power
+        result = factor if result is None else result * factor
+    if result is None:
+        return pq.dimensionless
+
+    simplified = result.simplified
+    reference = ureg.Quantity(1.0, unit).to_base_units()
+    native = ureg.Quantity(simplified.magnitude, str(simplified.dimensionality)).to_base_units()
+    if reference.units == native.units and isclose(reference.magnitude, native.magnitude, rel_tol=1e-12):
+        return result
+    return None
+
+
+def quantity_to_quantities(quantity):
+    native = _matching_unit(quantity.units)
+    if native is not None:
+        return pq.Quantity(quantity.magnitude, units=native)
+    # A measurement can carry an otherwise unrepresentable scale in its value.
+    base = quantity.to_base_units()
+    return pq.Quantity(base.magnitude, units=f"{base.units:~}")
 
 
 def unit_to_quantities(unit):
-    from .api_pint import make_quantity as make_pint_quantity
+    from .api_pint import normalize_registry
 
-    pint_quantity = make_pint_quantity(1.0, str(unit))
-    return get_unit(quantity_to_quantities(pint_quantity))
+    native = _matching_unit(normalize_registry(unit))
+    if native is None:
+        raise UnitDefinitionError(unit=str(unit), form=form_name)
+    return get_unit(native)
 
 
 def quantity_to_openmm_unit(quantity: QuantitiesQuantity):
