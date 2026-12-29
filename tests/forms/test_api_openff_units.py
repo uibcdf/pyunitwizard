@@ -13,6 +13,16 @@ from pyunitwizard.record import QuantityRecord
 openff = pytest.importorskip("openff.units")
 
 
+def test_openff_can_supply_the_first_default_parser(monkeypatch):
+    monkeypatch.setattr(puw.kernel, "default_form", None)
+    monkeypatch.setattr(puw.kernel, "default_parser", None)
+    puw.configure.load_library("openff.units")
+    assert puw.configure.get_default_parser() == "openff.units"
+    quantity = puw.quantity("2 nanometer")
+    assert puw.get_form(quantity) == "openff.units"
+    assert puw.get_value(quantity, to_unit="angstrom") == pytest.approx(20)
+
+
 @pytest.mark.parametrize(
     "value,unit",
     [

@@ -51,9 +51,11 @@ def test_are_compatible_dimensionless_cross_form_try_branch():
     assert puw.are_compatible("0.0 radians", puw.quantity(1.0, "radian", form="pint"))
 
 
-def test_compatible_dimensionalities_fills_missing_keys_in_dim1():
+def test_compatible_dimensionalities_defaults_missing_dimensions_without_mutation():
     dim1 = {"[L]": 1}
     dim2 = {"[L]": 1, "[M]": 0, "[T]": 0, "[K]": 0, "[mol]": 0, "[A]": 0, "[Cd]": 0}
 
     assert _compatible_dimensionalities(dim1, dim2)
-    assert dim1["[M]"] == 0
+    assert _compatible_dimensionalities(dim2, dim1)
+    assert dim1 == {"[L]": 1}
+    assert not _compatible_dimensionalities(dim1, {"[L]": 1, "[unexpected]": 0})

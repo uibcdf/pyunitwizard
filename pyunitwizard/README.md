@@ -21,6 +21,26 @@ The default form follows the first backend request. The default parser stays
 unset until a parser-capable backend is loaded; loading OpenMM or another
 non-parser backend first must not prevent a later Pint request from parsing
 strings. Explicit parser choices remain unchanged by subsequent backend loads.
+Pint, Astropy and optional OpenFF Units can supply the default parser.
+With Pint, construct absolute Celsius and Fahrenheit temperatures from
+separate values and units. Keep delta units explicit for differences.
+
+When a requested optional backend such as OpenMM or Astropy is missing,
+the dependency check emits the DepDigest diagnostic `DEP-ERR-MISS-001` with
+installation commands before raising `ModuleNotFoundError`. The event identifies
+the dependency and `pyunitwizard.configure.load_library`. OpenFF has a separate
+compatibility check with its pinned Conda installation route.
+
+Cache dimensionality for managed Pint and OpenFF registries only. Foreign
+registries can reuse symbols with different meanings. Inspect their dimensions
+in place and use the regular conversion path for standardization. The canonical
+shortcut remains available for quantities from the configured registry.
+Treat caller-provided dimensionality mappings as read-only, including on
+failed validation and on cache hits.
+
+Build the standard-unit tables and matrices before replacing the active
+policy. Reuse the parsed units and supplement the fundamental standards with
+independent combinations. Keep first-declared precedence for direct matches.
 
 The Astropy adapter supports native thermochemical `cal`, `calorie`, `kcal`
 and `kilocalorie` units, including compounds such as `kcal/mol`. It enables
@@ -132,7 +152,8 @@ PyUnitWizard-created Pint quantities after conversion.
 For verified nm, angstrom and pm definitions in the managed Pint registry,
 `convert()` and `get_value(..., to_unit=...)` scale the original binary64
 magnitude in one operation. This includes float64 arrays and exactly
-representable integer scalars. Registry identity is checked before foreign
+representable integer scalars and arrays. If any integer is inexact in
+binary64, the entire array uses Pint's arithmetic. Registry identity is checked before foreign
 quantities are normalized. An active Pint context uses native conversion so
 its scale overrides apply.
 

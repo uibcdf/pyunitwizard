@@ -16,6 +16,7 @@ from ..forms import dict_is_unit
 from .comparison import are_compatible
 from .conversion import convert
 from .introspection import (
+    _has_foreign_registry,
     _target_unit_from_string,
     get_dimensionality,
     get_form,
@@ -41,7 +42,9 @@ def _matching_configured_standard(
     if form_in != resolved_form:
         return None
 
-    if not kernel.canonical_standards:
+    # A string alias may have another meaning in the source registry. Foreign
+    # inputs must go through dimensional validation and registry conversion.
+    if not kernel.canonical_standards or _has_foreign_registry(quantity_or_unit, form_in):
         return None
 
     # The source unit is the same for every candidate, so it is extracted once
@@ -118,16 +121,13 @@ def get_standard_units(
 
     if quantity_or_unit is not None:
         dimensionality = get_dimensionality(quantity_or_unit)
-    else:
-        if dimensionality is None:
-            dimensionality = {}
-        for unit in kernel.order_fundamental_units:
-            dimensionality.setdefault(unit, 0)
+    elif dimensionality is None:
+        dimensionality = {}
 
     # The cache key is built in plain Python and consulted before any array
     # work: on a hit none of it is needed, and `np.isclose` over these seven
     # values costs more than everything else in this function put together.
-    exponents = [float(dimensionality[unit]) for unit in kernel.order_fundamental_units]
+    exponents = [float(dimensionality.get(unit, 0)) for unit in kernel.order_fundamental_units]
     solution_key = tuple(exponents)
 
     cached_output = kernel.standard_units_by_dimensionality_cache.get(solution_key)

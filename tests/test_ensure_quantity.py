@@ -57,6 +57,28 @@ def test_ensure_quantity_does_not_infer_incompatible_dimensionality_from_unit():
         puw.ensure_quantity(quantity, dimensionality={"[T]": 1})
 
 
+def test_dimension_queries_preserve_the_callers_mapping():
+    required = {"[L]": 1}
+    for unit in ("nm", "angstrom", "ps"):
+        quantity = puw.quantity(1, unit)
+        for obj in (quantity, quantity.units):
+            assert puw.check(obj, dimensionality=required) is (unit != "ps")
+            assert required == {"[L]": 1}
+        if unit == "ps":
+            with pytest.raises(ArgumentError):
+                puw.ensure_quantity(quantity, dimensionality=required)
+        else:
+            assert puw.ensure_quantity(quantity, dimensionality=required).units == puw.unit("nm")
+        assert required == {"[L]": 1}
+
+
+def test_standard_unit_queries_preserve_sparse_dimensions_on_miss_and_hit():
+    required = {"[L]": 1}
+    for _ in range(2):
+        assert puw.get_standard_units(dimensionality=required) == puw.unit("nm")
+        assert required == {"[L]": 1}
+
+
 def test_ensure_quantity_reuses_validated_dimensionality_for_standardization(
     monkeypatch,
 ):

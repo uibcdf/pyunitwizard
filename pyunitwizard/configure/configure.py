@@ -180,6 +180,8 @@ def load_library(library_names: Union[str, List[str], tuple[str, ...]]) -> None:
     ------
     TypeError
         If `library_names` is not a string or a list/tuple of strings.
+    ModuleNotFoundError
+        If a requested backend is unavailable.
     """
     if not is_list_or_tuple(library_names):
         if isinstance(library_names, str):
@@ -199,9 +201,19 @@ def load_library(library_names: Union[str, List[str], tuple[str, ...]]) -> None:
 
             require_openff()
         if library not in kernel.loaded_libraries:
-            from depdigest import is_installed
+            from depdigest import check_dependency, is_installed
 
-            if not is_installed(library):
+            from pyunitwizard._depdigest import LIBRARIES
+
+            if library in LIBRARIES:
+                check_dependency(
+                    library,
+                    pypi_name=LIBRARIES[library]["pypi"],
+                    caller="pyunitwizard.configure.load_library",
+                    exception_class=ModuleNotFoundError,
+                )
+            elif not is_installed(library):
+                # Preserve legacy errors for non-backend forms such as "record".
                 raise ModuleNotFoundError(
                     f"The library '{library}' is required as a backend for PyUnitWizard but it is not installed. "
                     f"Please install it using your package manager (pip or conda)."
@@ -336,95 +348,78 @@ def set_standard_units(
 
     from pyunitwizard.api import convert, get_dimensionality
 
-    kernel.standards = {}
-    kernel.dimensional_fundamental_standards = {}
-    kernel.dimensional_combinations_standards = {}
-    kernel.adimensional_standards = {}
+    # Prepare every unit and derived table before publishing the new policy.
+    standards = {}
+    resolved = {}
+    fundamental = {}
+    combinations = {}
+    adimensional = {}
+    canonical = []
+    seen = set()
+
+    for name in standard_units:
+        unit = convert(name, to_type="unit")
+        dim = get_dimensionality(unit)
+        resolved[name] = unit
+        standards[name] = dim
+        key = tuple(dim[axis] for axis in kernel.order_fundamental_units)
+        vector = np.array(key, dtype=float)
+        dimensions = np.count_nonzero(~np.isclose(vector, 0.0))
+        if dimensions == 0:
+            adimensional[name] = vector
+        elif dimensions == 1:
+            fundamental[name] = vector
+        else:
+            combinations[name] = vector
+
+        if key not in seen:
+            seen.add(key)
+            canonical.append((name, dim))
+
+    basis = _extend_standard_basis(fundamental, combinations)
+
+    def prepare_matrix(entries):
+        if not entries:
+            return None, None
+        return np.array(list(entries.values())), [resolved[name] for name in entries]
+
+    fundamental_matrix, fundamental_units = prepare_matrix(fundamental)
+    basis_matrix, basis_units = prepare_matrix(basis)
+
+    kernel.standards = standards
+    kernel.dimensional_fundamental_standards = fundamental
+    kernel.dimensional_combinations_standards = combinations
+    kernel.adimensional_standards = adimensional
+    kernel.tentative_base_standards = basis
+    kernel.dimensional_fundamental_standards_matrix = fundamental_matrix
+    kernel.dimensional_fundamental_standards_units = fundamental_units
+    kernel.tentative_base_standards_matrix = basis_matrix
+    kernel.tentative_base_standards_units = basis_units
     kernel.standard_units_by_dimensionality_cache = {}
-    kernel.canonical_standards = []
+    kernel.canonical_standards = canonical
     kernel.policy_provenance = provenance
 
-    n_dimensions = len(kernel.order_fundamental_units)
 
-    # First standard declared for each dimensionality. `standardize()` walks
-    # this on its canonical fast path, so it is derived here, once per
-    # configuration, rather than rebuilt on every call.
-    seen_dimensionalities = set()
+def _extend_standard_basis(fundamental, combinations):
+    """Retain enough independent combinations to span every available dimension."""
+    import numpy as np
 
-    for standard_unit in standard_units:
-        dim = get_dimensionality(convert(standard_unit, to_type="unit"))
-        dim_array = np.array([dim[ii] for ii in kernel.order_fundamental_units], dtype=float)
-        n_dims_array = n_dimensions - np.isclose(dim_array, 0.0).sum()
+    basis = fundamental.copy()
+    if not combinations:
+        return basis
 
-        if n_dims_array == 1:
-            kernel.dimensional_fundamental_standards[standard_unit] = dim_array
-
-        elif n_dims_array == 0:
-            kernel.adimensional_standards[standard_unit] = dim_array
-
-        else:
-            kernel.dimensional_combinations_standards[standard_unit] = dim_array
-
-        kernel.standards[standard_unit] = dim
-
-        dimensionality_key = tuple(dim.get(dimension, 0) for dimension in kernel.order_fundamental_units)
-        if dimensionality_key not in seen_dimensionalities:
-            seen_dimensionalities.add(dimensionality_key)
-            kernel.canonical_standards.append((standard_unit, dim))
-
-    # Tentative base standards
-
-    kernel.tentative_base_standards = kernel.dimensional_fundamental_standards.copy()
-
-    already = np.zeros(shape=n_dimensions)
-    for unit, array in kernel.tentative_base_standards.items():
-        already += array
-
-    for ii in range(n_dimensions):
-        if np.isclose(already[ii], 0):
-            candidate = None
-            candidate_array = None
-            candidate_n_dims = np.inf
-            candidate_n_ii = np.inf
-            for standard_unit, array in kernel.dimensional_combinations_standards.items():
-                if array[ii] > 0:
-                    if array[ii] < candidate_n_ii:
-                        candidate = standard_unit
-                        candidate_array = array
-                        candidate_n_dis = n_dimensions - np.isclose(array, 0.0).sum()  # noqa: F841
-                        candidate_n_ii = array[ii]
-                    elif np.isclose(array[ii], candidate_n_ii):
-                        if (n_dimensions - np.isclose(array, 0.0).sum()) < candidate_n_dims:
-                            candidate = standard_unit
-                            candidate_array = array
-                            candidate_n_dis = n_dimensions - np.isclose(array, 0.0).sum()  # noqa: F841
-                            candidate_n_ii = array[ii]
-
-            if candidate is not None:
-                kernel.tentative_base_standards[candidate] = candidate_array
-                for jj in range(ii, n_dimensions):
-                    if candidate_array[jj] > 0:
-                        already[jj] = 1
-
-    if len(kernel.dimensional_fundamental_standards) > 0:
-        kernel.dimensional_fundamental_standards_units = [
-            convert(u, to_type="unit") for u in kernel.dimensional_fundamental_standards.keys()
-        ]
-        kernel.dimensional_fundamental_standards_matrix = np.array(
-            list(kernel.dimensional_fundamental_standards.values())
-        )
-    else:
-        kernel.dimensional_fundamental_standards_units = None
-        kernel.dimensional_fundamental_standards_matrix = None
-
-    if len(kernel.tentative_base_standards) > 0:
-        kernel.tentative_base_standards_units = [
-            convert(u, to_type="unit") for u in kernel.tentative_base_standards.keys()
-        ]
-        kernel.tentative_base_standards_matrix = np.array(list(kernel.tentative_base_standards.values()))
-    else:
-        kernel.tentative_base_standards_units = None
-        kernel.tentative_base_standards_matrix = None
+    # A single candidate for a missing dimension can introduce another
+    # unsatisfied dimension. Keep adding independent rows until the span is
+    # complete. Prefer simpler units, then declaration order for ties.
+    rank = np.linalg.matrix_rank(list(basis.values())) if basis else 0
+    for name in sorted(combinations, key=lambda key: np.count_nonzero(combinations[key])):
+        if rank == len(kernel.order_fundamental_units):
+            break
+        vector = combinations[name]
+        if np.linalg.matrix_rank([*basis.values(), vector]) > rank:
+            basis[name] = vector
+            rank += 1
+    return basis
 
 
 def add_standard_units(

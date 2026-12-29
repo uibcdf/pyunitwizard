@@ -3,7 +3,28 @@
 This roadmap retains the historical stabilization stages and records the
 current published `0.29.x` baseline before a separately approved `1.0.0` release.
 
-## Current checkpoint — 2026-11-12 UTC
+## Development priorities — 2026-12-28
+
+1. Address the two remaining compound-unit cases reproduced on `e26492d`
+   and `b730bb8`. With force and speed as the only standards, [power should
+   be derivable](pending_bugs/compound_power_basis.md). A direct
+   speed match should [honor the requested backend](pending_bugs/compound_standard_form.md)
+   for a bare unit. Preserve the [mass and density order checks](solved_bugs/mass_standard_basis.md)
+   and the explicit string representation.
+2. Verify the [integer length boundary](completed_proposals/integer_length_rounding.md)
+   in MolSysSketcher and replay the mixed-registry case in MolSysMT. Coordinate
+   member adoption and guide distribution in [MolSysSuite #160](https://git.uibcdf.org/MolI/MolSysSuite/issues/160)
+   and direct consumers in [MolI #114](https://git.uibcdf.org/MolI/MolI/issues/114).
+   Compare the [measured paths](pending_proposals/local_ci_policy_receiving.md#conversion-timings)
+   with the same inputs when optimizing.
+3. Qualify the integrated revision and its actual distribution artifacts
+   against the [release checklist](release_1.0.0_checklist.md). Keep the
+   provisional record formats and deferred integrations outside the stable
+   API until their individual admission decisions. The [browser reader](https://git.uibcdf.org/MolI/pyunitwizard/issues/82)
+   already has a verified Python host route. Independent browser verification
+   remains optional.
+
+## Latest published checkpoint — 2026-11-12 UTC
 
 [0.29.5](release_0.29.5_notes.md) delivers the concurrent first-use correction
 from #151 and the bounded source-fixture correction #153. All 29 source jobs
@@ -95,7 +116,7 @@ Linux/macOS arm64 with Python 3.11–3.14; OpenFF has its narrower Python
 5. `0.21.x` - Release candidate consolidation window
 6. `0.22.x` - Ecosystem performance integration
 7. `0.23.x` - Lazy-loading and API hardening
-8. `0.24.x`–`0.28.x` - Further hardening, qualified interchange and optional providers
+8. `0.24.x`–`0.29.x` - Further hardening, qualified interchange and optional providers
 9. `1.0.0` - Stable release, subject to scope decisions and final approval
 
 ## 0.17.x - Hardening and correctness

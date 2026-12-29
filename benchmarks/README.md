@@ -9,6 +9,13 @@ Current baseline script:
   API paths (`convert`, `get_form`, `is_quantity`, string parsing,
   dimensionality extraction, and standardization).
 
+The benchmark warms each call before timing. It includes validation of an
+already canonical length and explicit pm-to-nm conversions of the same 256
+distances as int64 and float64. Rebuilding the four-unit policy runs last
+in each telemetry mode for `policy_iterations` calls per sample. Compare
+revisions using the same script, interpreter, providers and CPU allocation.
+The timings measure cost. The regression tests check the numerical results.
+
 Run:
 
 ```bash

@@ -62,6 +62,18 @@ total = distance + local
 target unit definitions have matching dimensions, base units, scale and offset
 (within `1e-12` relative tolerance), and raises `ValueError` if they differ.
 
+You can inspect quantities from multiple Pint registries in the same
+session. `puw.get_dimensionality()` reads each unit in its own registry.
+`puw.has_unit(q, "A")` also interprets the alias in the source registry.
+When validating an input for a physical role, use
+`puw.ensure_quantity(q, dimensionality={"[A]": 1})` for electric current.
+It rejects a length even if the source registry uses `A` for angstrom.
+Standardization checks foreign quantities before accepting a local standard.
+
+You can reuse a sparse dimensionality mapping such as `{"[L]": 1}` across
+`check()`, `ensure_quantity()` and `get_standard_units()`. These calls treat
+omitted fundamental exponents as zero and leave the mapping unchanged.
+
 Array quantities can also pass through the text form:
 
 ```python

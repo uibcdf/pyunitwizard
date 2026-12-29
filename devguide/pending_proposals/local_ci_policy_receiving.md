@@ -106,6 +106,63 @@ were collected and the turn was released at 22:47:25 CST, ahead of the
 contains the exact commands, provider versions, selected skips, resource
 observations and JUnit/coverage hashes.
 
+## Manual validation on 2026-12-28 CST
+
+On Ixtlilton, the [unit fixes](https://git.uibcdf.org/MolI/pyunitwizard/commit/0b098d7e733650dc582c2127c9fc684117823317)
+ran on Linux x86_64 with Python 3.14.10, NumPy 2.5.5 and Pytest Receptor 1.2.2.
+Both full source runs used `python -B -m pytest --receptor=llm --cov=pyunitwizard tests/`
+with JUnit and coverage XML. The [receipt](../evidence/manual_validation_0b098d7_20261228.json)
+records provider versions, installed selections, checksums and unit resources.
+
+| Profile | Passed | Case skips | Collection skips | Lines | Branches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development source with OpenFF 0.4.0 and Pint 0.25.3 | 1,297 | 4 | 6 | 84.84% | 77.38% |
+| Same source with storage and dialect providers added | 1,488 | 1 | 0 | 93.36% | 87.27% |
+| Installed wheel with the expanded development profile | 912 | 1 | 0 | — | — |
+| Isolated wheel with Pint 0.26.2, registry and length tests | 79 | 0 | 0 | — | — |
+
+All four runs exited zero. The expanded run exercised the six optional
+modules skipped at collection and the three cases that needed Zarr or Arrow.
+Only the strict JSON round trip with NaN was skipped. The explicit refusal
+test passed. The legacy `pyunitwizard.main` import emitted its expected warning.
+Strict Sphinx HTML passed after staging the missing documentation extensions.
+Ruff 0.16.5, the report indexes, all 23 dependency routes and the pinned
+`policy-v1.6.0` workflow check passed locally. Guide distribution remains
+with [MolSysSuite #160](https://git.uibcdf.org/MolI/MolSysSuite/issues/160).
+
+Both installed runs loaded `pyunitwizard-0.29.6+8.g0b098d7-py3-none-any.whl`
+from a private installation. The isolated environment used published sibling
+packages and passed `pip check`. The shared development profile still lacks
+three OpenFF Toolkit dependencies, tracked in [MolI #103](https://git.uibcdf.org/MolI/MolI/issues/103).
+The checkout and wheel identities are independent of the older editable
+metadata tracked in [MolI #56](https://git.uibcdf.org/MolI/MolI/issues/56).
+The largest unit used 443.6 MiB with zero swap. The operator turn ended at
+19:44 CST. The separate hosted, platform and Conda gates below remain open.
+
+### Conversion timings
+
+Use the same [driver](../../benchmarks/conversion_baseline.py) at `0b098d7`
+with `run_baseline(iterations=500, repeats=5)` for both trees. After an initial
+launcher failed the import-path check, four fresh processes verified their
+imports and ran on one CPU in base, candidate, candidate, base order. The
+table reports the mean of each pair of medians in microseconds per call
+with telemetry enabled. Policy setup used 50 calls per sample. The receipt
+retains both telemetry modes and all 14 cases.
+
+| Operation | Base `e26492d` | Candidate `0b098d7` | Change in time |
+| --- | ---: | ---: | ---: |
+| Set four standard units | 582.412 | 437.229 | −24.9% |
+| Convert 256 int64 values from pm to nm | 63.537 | 55.673 | −12.4% |
+| Convert the same float64 values | 44.764 | 45.603 | +1.9% |
+| Read quantity dimensionality | 9.421 | 8.685 | −7.8% |
+| Validate a canonical length | 21.065 | 20.437 | −3.0% |
+| Standardize a canonical quantity | 8.467 | 8.674 | +2.4% |
+
+These short observations cover warm calls on a shared host. Small changes
+need more repetitions to distinguish them from timing variation. Numerical
+correctness at the 250 pm boundary is checked separately by the
+[integer array tests](../../tests/pint/test_length_rounding.py).
+
 ## Proposed local Conda rehearsal
 
 Proposed identity for maintainer review: PyUnitWizard `0.29.6`, source

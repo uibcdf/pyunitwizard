@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 
 import numpy as np
 
-from .. import kernel
+from .. import forms, kernel
 from .._private.exceptions import NotImplementedFormError
 from .._private.quantity_or_unit import QuantityOrUnit
 from .._private.smonitor.emitter import emit_probe_miss
@@ -43,8 +43,8 @@ def _cache_key_for_unit(unit: Any) -> Any:
     cache needs a key, not a name. Units that can key a dict do so directly;
     the rest fall back to their rendered form.
 
-    Unit equality and hashing agree on every backend that supports both, so
-    keying on the object cannot merge units that differ.
+    Callers must first exclude units from foreign Pint registries. Comparing
+    identically named units from different registries can raise ValueError.
     """
 
     unit_type = type(unit)
@@ -60,6 +60,15 @@ def _cache_key_for_unit(unit: Any) -> Any:
         _UNIT_IS_HASHABLE[unit_type] = hashable
 
     return unit if hashable else str(unit)
+
+
+def _has_foreign_registry(obj: Any, form: str) -> bool:
+    """Check ownership after form dispatch has loaded the relevant adapter."""
+    if form == "pint":
+        return obj._REGISTRY is not forms.api_pint.ureg
+    if form == "openff.units":
+        return obj._REGISTRY is not forms.api_openff_units.require_openff()
+    return False
 
 
 @lru_cache(maxsize=256)
@@ -404,6 +413,11 @@ def get_dimensionality(quantity_or_unit: QuantityOrUnit) -> Dict[str, int]:
             quantity_or_unit = convert(quantity_or_unit, to_type="unit")
 
     form = get_form(quantity_or_unit)
+    # An external registry may define its own units. Inspect them in place
+    # without retaining that registry or comparing its units with local ones.
+    if _has_foreign_registry(quantity_or_unit, form):
+        return dict_dimensionality[form](quantity_or_unit)
+
     # The unit is only an ingredient of the cache key, so it is extracted
     # through the form dispatch already resolved above. Routing this through
     # the public `get_unit()` would re-enter `convert()` and resolve the same
@@ -412,12 +426,12 @@ def get_dimensionality(quantity_or_unit: QuantityOrUnit) -> Dict[str, int]:
     unit = quantity_or_unit if dict_is_unit[form](quantity_or_unit) else dict_get_unit[form](quantity_or_unit)
     cache_key = (form, _cache_key_for_unit(unit))
 
-    if cache_key in _DIMENSIONALITY_CACHE:
-        return dict(_DIMENSIONALITY_CACHE[cache_key])
+    cached = _DIMENSIONALITY_CACHE.get(cache_key)
+    if cached is not None:
+        return cached.copy()
 
     dim = dict_dimensionality[form](quantity_or_unit)
     _DIMENSIONALITY_CACHE[cache_key] = dict(dim)
-
     return dict(dim)
 
 

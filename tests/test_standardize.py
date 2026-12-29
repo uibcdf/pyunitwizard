@@ -1,4 +1,6 @@
 # This file contains test for get_standard_units and standardize
+from itertools import permutations
+
 import numpy as np
 import openmm.unit as openmm_unit
 import pytest
@@ -216,6 +218,23 @@ def test_get_standard_units_uses_tentative_base_standards_for_combinations():
 
     standard_unit = puw.get_standard_units(dimensionality={"[L]": 1, "[T]": 1}, form="string")
     assert standard_unit == "nm*ps"
+
+
+@pytest.mark.parametrize("other", ["J", "kg/s", "kg*m/s"])
+def test_standardize_mass_uses_a_sufficient_basis_in_any_order(other):
+    mass = puw.quantity(1000.0, "g", form="pint", parser="pint")
+    for standards in permutations(["m", "kg/m**3", other]):
+        with puw.context(default_form="pint", default_parser="pint", standard_units=list(standards)):
+            for _ in range(2):
+                result = puw.standardize(mass)
+                assert result.units == puw.unit("kg")
+                assert result.magnitude == pytest.approx(1.0)
+
+
+def test_mass_standardization_still_requires_sufficient_dimensions():
+    with puw.context(default_form="pint", default_parser="pint", standard_units=["m", "J"]):
+        with pytest.raises(NoStandardsError):
+            puw.standardize(puw.quantity(1000.0, "g"))
 
 
 def test_standardize_unit_input_returns_standard_unit():
