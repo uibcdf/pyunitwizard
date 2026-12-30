@@ -41,10 +41,11 @@ Earlier releases were validated only through Python 3.13. Windows packages
 and runtime support are intentionally deferred until a concrete ecosystem
 need justifies adding and maintaining that platform matrix.
 
-**MolSysSuite clients require PyUnitWizard 0.29.7 or later**, including
-indirect and optional uses when enabled. Use **0.29.8** for numeric text,
-angular standards and the optional `quantities` backend. On 29 December
-2026 the latest verified `uibcdf` Conda package was 0.29.5. Follow the
+**All clients that use PyUnitWizard require 0.29.8 or later.** This includes
+MolI and MolSysSuite clients, transitive dependencies and any enabled
+optional integration. Version 0.29.8 fixes numeric text with native units
+and preserves angular factors during standardization. On 29 December 2026,
+the latest verified `uibcdf` Conda package was 0.29.5. Follow the
 [source installation instructions](docs/content/about/installation.md)
 until a qualifying package is available.
 

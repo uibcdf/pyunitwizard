@@ -8,9 +8,10 @@ Apple Silicon (arm64). Intel macOS is outside the supported matrix; see
 for reconsideration based on concrete user demand.
 
 ```{warning}
-MolSysSuite clients require **0.29.7 or later** wherever PyUnitWizard is
-used, including indirect dependencies and enabled optional paths. Use
-**0.29.8** for the [angular and text-input fixes](../user/configuration.md).
+All clients that use PyUnitWizard require **0.29.8 or later**. This covers
+MolI and MolSysSuite, including transitive dependencies and enabled optional
+integrations. This release contains the
+[angular and text-input fixes](../user/configuration.md).
 The highest verified version on the public `uibcdf` Conda channel on
 29 December 2026 was 0.29.5. A Git tag does not update that channel.
 
@@ -33,12 +34,26 @@ conda activate pyunitwizard-source
 The ArgDigest entry in `depdigest.get_info("pyunitwizard")` points to
 `conda install -c uibcdf argdigest`.
 
-Once the [source tag](https://github.com/uibcdf/pyunitwizard/tree/0.29.8)
-appears on the public mirror, install it and verify the actual import
-from outside any PyUnitWizard checkout.
+With Forgejo access, install the verified [0.29.8 source tag](https://git.uibcdf.org/MolI/pyunitwizard/src/tag/0.29.8)
+in that environment.
+
+```bash
+fj -H git.uibcdf.org repo clone --ssh=true MolI/pyunitwizard pyunitwizard-0.29.8
+git -C pyunitwizard-0.29.8 checkout --detach 0.29.8
+python -m pip install --no-deps ./pyunitwizard-0.29.8
+```
+
+The public mirror provides an installation route once it has received
+the [0.29.8 tag](https://github.com/uibcdf/pyunitwizard/tree/0.29.8).
 
 ```bash
 python -m pip install --no-deps 'git+https://github.com/uibcdf/pyunitwizard.git@0.29.8'
+```
+
+Verify the installation from outside any PyUnitWizard checkout, using
+the interpreter that the client runs.
+
+```bash
 python -m pip check
 python -c 'import pyunitwizard as puw; print(puw.__version__, puw.__file__); assert puw.__version__ == "0.29.8"'
 ```

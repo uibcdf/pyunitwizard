@@ -11,16 +11,17 @@ Metadata
 - Source repository: `pyunitwizard`
 - Source document: `standards/PYUNITWIZARD_GUIDE.md`
 - Source version: Git commit containing this canonical document; consumer copies must record the resolved commit and digest in their synchronization evidence.
-- Last revised: 2026-12-29 (MolSysSuite source minimum and 0.29.8 corrections).
+- Last revised: 2026-12-29 (0.29.8 minimum for all clients).
 
 ## Client version and data checks
 
-**MolSysSuite requires 0.29.7 or later for every client using PyUnitWizard.**
-This includes indirect use and optional paths when enabled. Keep optional
-integrations optional. Use **0.29.8** for the corrections below. The latest
+**Every client that uses PyUnitWizard must use 0.29.8 or later.** This
+includes MolI and MolSysSuite clients, transitive dependencies and enabled
+optional integrations. Keep optional integrations optional. The latest
 verified public Conda build on 29 December 2026 was 0.29.5. Until a suitable
-build is available, use a separate environment and follow the
-[source instructions](https://github.com/uibcdf/pyunitwizard/blob/0.29.8/docs/content/about/installation.md).
+build is available, use the verified source tag in a separate environment
+and follow the
+[source instructions](https://git.uibcdf.org/MolI/pyunitwizard/src/branch/main/docs/content/about/installation.md).
 Verify `puw.__version__` and `puw.__file__` in the actual client process.
 
 Check stored measurements against the original values and units before
